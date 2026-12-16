@@ -1,100 +1,563 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Colours are semantic tokens so every theme (light, sepia, dark) is one block below. */
+@font-face {
+  /* By Ayman Siddiqui for QuranWBW.com and Quran.com; used unmodified, with credit on /about. */
+  font-family: 'IndoPak';
+  src: url('../fonts/indopak.woff2') format('woff2');
+  font-display: block;
+}
 
-@theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-arabic: 'Scheherazade New', 'Amiri', serif;
-  --font-urdu: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
-  --color-paper: #fcfcf9;
-  --color-ink: #0b0f1a;
+@font-face {
+  /* Noto Nastaliq Urdu, SIL Open Font License. Kept here so it can be fetched early; a moment without the
+     Urdu text is better than showing it in another script first. */
+  font-family: 'Noto Nastaliq Urdu';
+  src: url('../fonts/noto-nastaliq-urdu.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: block;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-soft: var(--soft);
+  --color-btn: var(--btn);
+  --color-btn-text: var(--btn-text);
+  --color-gold: var(--gold);
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-read: 'Source Serif 4', Georgia, 'Noto Sans Bengali', serif;
 }
 
 :root {
-  --arabic-size: 2rem;
+  color-scheme: light;
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --line: #e2e5df;
+  --text: #1b2420;
+  --muted: #56625b;
+  --accent: #0d6a4e;
+  --soft: #e6f1eb;
+  --btn: #0d6a4e;
+  --btn-text: #ffffff;
+  --gold: #946713;
+  /* App bar, the same in every theme's own shade */
+  --bar: #0f4a37;
+  --bar-text: #fdf9ec;
+  --bar-gold: #e9c46a;
+  /* Printed page: paper, frame and ruled lines */
+  --page: #fffdf5;
+  --frame: #2f6b55;
+  --rule: #c9d8cd;
+  --saved: #fbeecb;
+  /* Gold leaf of surah headings and ayah numbers */
+  --leaf: #cf9f3c;
+  --leaf-text: #6d4a08;
+  --panel: #0f4a37;
+  /* Tajweed, see scripts/tajweed.ts; each at least 4.5:1 on the page colour */
+  --tajweed-g: #0b7a3b;
+  --tajweed-i: #7a3fb0;
+  --tajweed-k: #b04a00;
+  --tajweed-b: #a3206f;
+  --tajweed-q: #0a66c2;
+  --tajweed-m: #c81e2b;
+
+  --font-quran: 'IndoPak';
+  --arabic-size: 2.25rem;
+  --text-size: 1.125rem;
 }
+:root.theme-sepia {
+  --bg: #f5ecd9;
+  --surface: #fbf5e7;
+  --line: #e0d2b5;
+  --text: #33291a;
+  --muted: #69593f;
+  --accent: #2c5e45;
+  --soft: #e7e2c6;
+  --btn: #2c5e45;
+  --btn-text: #fffaf0;
+  --gold: #8a5a12;
+  --bar: #46371f;
+  --page: #fdf6e3;
+  --frame: #7a6034;
+  --rule: #dfcfa9;
+  --saved: #f3dca0;
+  --leaf: #c08a2c;
+  --leaf-text: #684408;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #171a1a;
+  --surface: #202424;
+  --line: #343a39;
+  --text: #e9e6de;
+  --muted: #a9b1ac;
+  --accent: #7accaa;
+  --soft: #213830;
+  --btn: #7accaa;
+  --btn-text: #0f211a;
+  --gold: #d9b467;
+  --bar: #10241d;
+  --page: #1c2020;
+  --frame: #5f8f7b;
+  --rule: #34403b;
+  --saved: #453a1c;
+  --leaf: #b98f3f;
+  --leaf-text: #efd08a;
+  --panel: #12362a;
+  --tajweed-g: #6fd08c;
+  --tajweed-i: #c79bf2;
+  --tajweed-k: #f2a65a;
+  --tajweed-b: #f08cc4;
+  --tajweed-q: #7db8ff;
+  --tajweed-m: #ff8f8f;
+}
+@media (min-width: 640px) {
+  :root {
+    --arabic-size: 2.5rem;
+  }
+}
+:root.quran-madinah { --font-quran: 'Scheherazade New'; }
+:root.quran-amiri { --font-quran: 'Amiri Quran'; }
+:root.quran-naskh { --font-quran: 'Noto Naskh Arabic'; }
 
 html {
   scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
 }
-
 body {
-  @apply bg-paper text-slate-900 dark:bg-ink dark:text-slate-100;
-  overflow-x: hidden;
+  @apply bg-bg font-sans text-text;
+  overflow-x: clip;
+  --menu: 0px; /* height of the bottom menu while it is on screen */
 }
+@media (max-width: 639px) {
+  body { --menu: calc(3.75rem + env(safe-area-inset-bottom)); padding-bottom: 4rem; }
+}
+body.has-player { padding-bottom: 8.5rem; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#goto-input:focus-visible, #ayah-sheet-h:focus { outline: none; }
+button, select, summary { cursor: pointer; }
+[hidden] { display: none !important; }
 
 @layer components {
+  /* ---- Quran text ---- */
   .arabic {
-    font-family: var(--font-arabic);
+    font-family: var(--font-quran), 'Scheherazade New', serif;
     direction: rtl;
     font-size: var(--arabic-size);
-    line-height: 2.3;
-    word-spacing: 0.15em;
+    line-height: 2.15;
+    word-spacing: 0.08em;
   }
-
-  .urdu {
-    font-family: var(--font-urdu);
+  /* Browsers take the font's private-use glyphs for left-to-right letters, and would swap an ayah number
+     with a glyph that begins the next word. Keep each in its own run; the signs inside rely on their order. */
+  .ar-text, .ayah-mark { unicode-bidi: isolate; }
+  .script-madinah .ayah-mark { font-family: 'Scheherazade New', serif; }
+  /* Avoid a flash of the other script while the chosen text loads. */
+  .script-madinah:not(.script-ready) .arabic { visibility: hidden; }
+  .quran-amiri .arabic { line-height: 2.4; }
+  .quran-naskh .arabic { font-size: calc(var(--arabic-size) * 0.86); line-height: 2.5; }
+  /* Names and titles: fixed face and size, not tied to the reader's settings. */
+  .arabic-name {
+    font-family: 'Scheherazade New', serif;
     direction: rtl;
-    line-height: 2.4;
+    line-height: 1.85 !important; /* text-* utilities set a line height too tight for Arabic marks */
   }
-
-  .prose-tafsir h2,
-  .prose-tafsir h3 {
-    @apply mt-6 mb-2 text-base font-bold text-emerald-700 dark:text-emerald-400;
-  }
-  .prose-tafsir p {
-    @apply my-3 leading-relaxed;
-  }
-  .prose-tafsir blockquote {
-    @apply border-l-2 border-emerald-500/30 pl-4 italic;
-  }
-  .prose-tafsir ul,
-  .prose-tafsir ol {
-    @apply my-3 list-inside list-disc;
-  }
-
+  mark { color: inherit; background: var(--saved); border-radius: 0.2em; }
+  .search-arabic { font-family: 'IndoPak', serif; font-size: 1.6rem; line-height: 2; }
   .ayah-mark {
-    @apply mx-1 inline-flex h-[1.4em] w-[1.4em] items-center justify-center rounded-full border border-emerald-600/30 align-middle font-sans text-[0.4em] font-bold text-emerald-700 dark:text-emerald-300;
+    position: relative;
+    z-index: 0;
+    color: var(--leaf-text);
+    white-space: nowrap;
   }
+  /* Petals around the numbered circle of the IndoPak font, whose centre is 0.35em in and 1.18em down */
+  :root:not(.script-madinah) .ayah-mark::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 1.184em;
+    left: 0.351em;
+    width: 0.9em;
+    height: 0.9em;
+    translate: -50% -50%;
+    background: var(--leaf);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M35.8 15.8C33.6 8.1 44.1 7.4 50 0C55.9 7.4 66.4 8.1 64.2 15.8C68 8.8 76 15.7 85.4 14.6C84.3 24 91.2 32 84.2 35.8C91.9 33.6 92.6 44.1 100 50C92.6 55.9 91.9 66.4 84.2 64.2C91.2 68 84.3 76 85.4 85.4C76 84.3 68 91.2 64.2 84.2C66.4 91.9 55.9 92.6 50 100C44.1 92.6 33.6 91.9 35.8 84.2C32 91.2 24 84.3 14.6 85.4C15.7 76 8.8 68 15.8 64.2C8.1 66.4 7.4 55.9 0 50C7.4 44.1 8.1 33.6 15.8 35.8C8.8 32 15.7 24 14.6 14.6C24 15.7 32 8.8 35.8 15.8ZM50 16A34 34 0 1 0 50 84A34 34 0 1 0 50 16Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .translation {
+    font-family: var(--font-read);
+    font-size: var(--text-size);
+    line-height: 1.7;
+  }
+  .translation.urdu {
+    font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
+    font-size: calc(var(--text-size) * 1.12);
+    line-height: 2.35;
+  }
+  .translation.bangla { font-family: 'Noto Sans Bengali', sans-serif; line-height: 1.85; }
+  .translit {
+    @apply text-muted;
+    font-size: calc(var(--text-size) * 0.92);
+    line-height: 1.65;
+  }
+
+  .ayah { scroll-margin-top: 5rem; }
+  /* Al-Fatiha counts the Bismillah as its first ayah; set it apart like the heading of other surahs. */
+  .is-bismillah :is(.arabic, .translit, .translation, .tr-label) { text-align: center; }
+  .ayah-list .ayah.is-saved { @apply rounded-xl border-transparent; background: var(--saved); }
+  .ayah.is-playing { @apply rounded-xl border-transparent bg-soft; }
+  .ayah.is-selected { @apply rounded-xl border-transparent bg-soft; }
+  .ayah::after { content: ''; display: block; clear: both; }
+  .ayah.is-target { animation: target 2.2s ease-out; }
+
+  /* ---- Controls ---- */
+  .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icon-btn {
+    @apply inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-muted;
+  }
+  .icon-btn:hover { @apply bg-soft text-accent; }
+  .icon-btn[aria-pressed='true'] { @apply text-accent; }
+  [data-bookmark][aria-pressed='true'] .icon { fill: currentColor; }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-semibold;
+  }
+  .btn:disabled { visibility: hidden; }
+  .btn:hover { @apply border-accent text-accent; }
+  .btn-primary { @apply border-btn bg-btn px-5 text-btn-text; }
+  .btn-primary [href='#i-play'], .btn-primary [href='#i-pause'] { fill: currentColor; }
+  .btn-primary:hover { @apply border-btn text-btn-text; filter: brightness(1.08); }
+  .card { @apply rounded-xl border border-line bg-surface; }
+  a.card:hover { @apply border-accent; }
+  .link { @apply font-medium text-accent underline decoration-1 underline-offset-4; }
+  .wrap { @apply mx-auto w-full max-w-3xl px-4 sm:px-6; }
+  .wrap-wide { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .h2 { @apply text-xl font-bold tracking-tight sm:text-2xl; }
+
+  .more { @apply inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-soft text-accent; }
+  .more:hover { @apply border-accent; }
+  .more .icon { width: 1.5rem; height: 1.5rem; stroke-width: 3; }
+  .is-saved .more .icon { width: 1.25rem; height: 1.25rem; fill: currentColor; stroke-width: 1.8; }
+
+  /* Segmented choices built on native radios or links */
+  .seg { @apply flex rounded-lg border border-line bg-bg p-1; }
+  .seg > * { @apply relative flex min-h-10 flex-1 items-center justify-center rounded-md px-3 text-center text-sm font-semibold text-muted; }
+  .seg > :is(a, button):hover { @apply text-accent; }
+  .seg > label:has(:checked),
+  .mushaf .seg > [data-view='arabic'],
+  :root:not(.mushaf) .seg > [data-view='current'],
+  .seg > [aria-selected='true'] { @apply bg-surface text-accent shadow-sm ring-1 ring-line; }
+  .seg > label { cursor: pointer; }
+  .seg > label:has(:focus-visible) { outline: 2px solid var(--accent); }
+  .seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+
+  .switch {
+    @apply relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-line;
+    transition: background-color 0.15s;
+  }
+  .switch::after {
+    content: '';
+    @apply absolute top-1 left-1 h-5 w-5 rounded-full bg-white shadow;
+    transition: translate 0.15s;
+  }
+  .switch:checked { background: var(--btn); }
+  .switch:checked::after { translate: 1.25rem 0; }
+  input[type='range'] { accent-color: var(--btn); }
+
+  /* ---- Dialogs: bottom sheet on phones, side panel or centred box on desktop ---- */
+  dialog {
+    @apply m-0 bg-surface p-0 text-text;
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 78dvh;
+    border-radius: 1rem 1rem 0 0;
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+  #settings::backdrop { background: rgb(0 0 0 / 0.12); }
+  /* Short on phones so the ayah being resized stays visible above it */
+  #settings { overflow-y: auto; max-height: 56dvh; }
+  #report { max-height: 90dvh; }
+  /* Not modal: the ayah stays readable above it and another can be tapped */
+  #ayah-sheet {
+    z-index: 45;
+    display: none;
+    flex-direction: column;
+    height: min(56dvh, 36rem);
+    max-height: none;
+    box-shadow: 0 -8px 30px rgb(0 0 0 / 0.18);
+    transition: height 0.2s;
+  }
+  #ayah-sheet[open] { display: flex; animation: sheet-up 0.22s ease-out; }
+  #ayah-sheet.is-tall { height: 92dvh; }
+  @media (min-width: 640px) {
+    #ayah-sheet { max-width: 46rem; margin-inline: auto; border-bottom: 0; }
+  }
+  .choice { @apply flex min-h-11 cursor-pointer items-center rounded-lg border border-line px-3 py-2 text-sm font-semibold; }
+  .choice:has(:checked) { @apply border-accent bg-soft text-accent; }
+  .choice:has(:focus-visible) { outline: 2px solid var(--accent); }
+  .choice input { position: absolute; opacity: 0; }
+  #goto-input::-webkit-search-cancel-button { display: none; }
+  #goto { height: 85dvh; max-height: none; }
+  @media (min-width: 640px) {
+    #settings { inset: 0 0 0 auto; width: 24rem; max-height: none; height: 100dvh; border-radius: 0; border-width: 0 0 0 1px; }
+    #report { inset: 12dvh 0 auto 0; margin-inline: auto; width: 28rem; border-radius: 1rem; }
+    #goto { inset: 10dvh 0 auto 0; margin-inline: auto; width: 38rem; height: 70dvh; border-radius: 1rem; }
+  }
+
+  /* ---- Tafsir (rendered markdown; headings start at h4) ---- */
+  .prose-tafsir {
+    font-family: var(--font-read);
+    font-size: var(--text-size);
+    line-height: 1.75;
+    overflow-wrap: break-word;
+  }
+  .prose-tafsir :is(h4, h5, h6) { @apply mt-8 mb-2 font-sans text-lg font-bold text-accent; line-height: 1.35; }
+  .prose-tafsir p { @apply my-4; }
+  .prose-tafsir blockquote { @apply my-4 border-l-2 border-gold pl-4; }
+  .prose-tafsir :is(ul, ol) { @apply my-4 pl-6; list-style: disc; }
+  .prose-tafsir ol { list-style: decimal; }
 }
 
-/* Reader preferences, toggled from the settings panel */
-.hide-translit .translit,
-.hide-translation .translation {
-  display: none;
+/* App bar: deep colour with a faint eight-point star pattern */
+.app-bar {
+  color: var(--bar-text);
+  background: var(--bar) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' fill='none' stroke='%23fff' stroke-opacity='.07'%3E%3Cpath d='M12 12h20v20H12zM22 7.9L36.1 22 22 36.1 7.9 22zM0 22h7.9M36.1 22H44M22 0v7.9M22 36.1V44'/%3E%3C/svg%3E");
+}
+.app-bar .icon-btn { color: inherit; }
+.app-bar .icon-btn:hover { background: rgb(255 255 255 / 0.14); color: inherit; }
+.app-bar :focus-visible { outline-color: var(--bar-gold); }
+.app-bar select { color: inherit; background: rgb(255 255 255 / 0.12); border-color: transparent; }
+.app-bar option { color: var(--text); background: var(--surface); }
+
+/* Numbers of surahs and paras in an eight-point star */
+.star { position: relative; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+.star::before, .star::after { content: ''; position: absolute; inset: 0.42rem; border: 1.5px solid var(--gold); border-radius: 3px; }
+.star::after { rotate: 45deg; }
+.star > span { z-index: 1; }
+
+.play-btn { @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-soft text-accent; }
+.play-btn:hover { @apply bg-btn text-btn-text; }
+.play-btn .icon { fill: currentColor; stroke-width: 1; width: 1.1rem; height: 1.1rem; }
+
+#listen {
+  @apply fixed right-4 bottom-5 z-30 inline-flex h-14 w-14 items-center justify-center gap-2 rounded-full bg-btn font-bold text-btn-text shadow-lg;
+}
+:is(#listen, #bottom-nav .is-listen) .icon { width: 1.6rem; height: 1.6rem; }
+#listen span { @apply sr-only; }
+.has-player :is(#listen, .is-listen) { display: none !important; }
+@media (max-width: 639px) { #listen { display: none; } }
+
+/* Phones: the menu at the thumb. On reading pages Listen sits in its middle. */
+#bottom-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 35;
+  display: flex;
+  height: calc(3.75rem + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 640px) { #bottom-nav { display: none; } }
+#bottom-nav > * { @apply flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted; }
+#bottom-nav > [aria-current] { @apply text-accent; }
+#bottom-nav > .is-listen { @apply text-accent; justify-content: flex-end; padding-bottom: 0.45rem; }
+#bottom-nav .is-listen .icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-top: -2rem;
+  padding: 0.95rem;
+  border-radius: 50%;
+  color: var(--btn-text);
+  background: var(--btn);
+  box-shadow: 0 0 0 4px var(--surface), 0 3px 10px rgb(0 0 0 / 0.25);
 }
 
-/* Mushaf mode: verses flow inline, only Arabic is shown */
-.mushaf .ayah {
-  display: inline;
-  padding: 0;
-  border: 0;
+#player {
+  position: fixed;
+  z-index: 34;
+  inset: auto 0 calc(var(--menu) + max(0.5rem, env(safe-area-inset-bottom)));
+  width: min(100% - 1rem, 46rem);
+  margin-inline: auto;
+  padding: 0.35rem 0.75rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: 0 6px 28px rgb(0 0 0 / 0.22);
 }
-.mushaf .ayah > :not(.arabic) {
-  display: none;
+@media (min-width: 640px) { #player { bottom: 1rem; padding-inline: 1rem; } }
+
+/* Bars make way while reading on (scripts/reader.ts) and in full-screen reading (scripts/full-screen.ts) */
+#reader-bar, #bottom-nav, #listen, #player { transition: translate 0.25s, bottom 0.25s, visibility 0.25s; }
+:is(.bars-away, .full-screen) #reader-bar { translate: 0 -100%; visibility: hidden; }
+:is(.bars-away, .full-screen) #bottom-nav { translate: 0 140%; visibility: hidden; }
+:is(.bars-away, .full-screen) body { --menu: 0px; }
+:is(.bars-away, .full-screen) #listen,
+.full-screen #player { translate: 0 12rem; visibility: hidden; }
+/* Beside the page where there is room, so it can stay */
+@media (min-width: 1100px) {
+  #listen { right: auto; left: calc(50% + 25rem); width: auto; padding-inline: 1.5rem; }
+  #listen span { @apply not-sr-only; }
+  .bars-away:not(.full-screen) #listen { translate: none; visibility: visible; }
 }
-.mushaf .ayah .arabic {
-  display: inline;
+@keyframes sheet-up {
+  from { translate: 0 100%; }
 }
-.mushaf .ayah-list {
-  text-align: justify;
+
+@keyframes target {
+  0%, 50% { background-color: var(--soft); }
+}
+
+/* ---- Tajweed (scripts/tajweed.ts) ---- */
+.tajweed-g { color: var(--tajweed-g); }
+.tajweed-i { color: var(--tajweed-i); }
+.tajweed-k { color: var(--tajweed-k); }
+.tajweed-b { color: var(--tajweed-b); }
+.tajweed-q { color: var(--tajweed-q); }
+.tajweed-m { color: var(--tajweed-m); }
+.tajweed-key { display: none; }
+.tajweed .tajweed-key { display: flex; }
+.tajweed-key > :not(.madinah-only) { font-weight: 600; }
+:root:not(.script-madinah) .madinah-only { display: none; }
+
+/* ---- Reader preferences ---- */
+.ayah-list .translit,
+.hide-translation .ayah-list .translation,
+.hide-translation .ayah-list .tr-label { display: none; }
+.show-translit .ayah-list .translit { display: block; }
+
+/* ---- Arabic view as printed pages (scripts/pages.ts) ---- */
+#mushaf-pages { display: none; }
+.paged #mushaf-pages { display: grid; gap: 1rem; margin: 0.75rem -0.75rem 0; }
+.paged #mushaf-pages:empty { min-height: 100vh; }
+.paged :is(.ayah-list, .opening, .passage), .mushaf .list-only { display: none; }
+.urdu-loading .translation.urdu { visibility: hidden; }
+.mushaf-page {
+  --bead: 5px;
+  --side: 1.35rem;
+  container-type: inline-size;
+  padding: 0.4rem 0.4rem 0.6rem var(--side); /* the wider side holds ruku and para marks, as in print */
+  border-radius: 0.75rem;
+  background: var(--page);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.mushaf-head { display: grid; grid-template-columns: 1fr auto 1fr; direction: rtl; padding-inline: 0.25rem; color: var(--frame); font-size: clamp(1.05rem, 3.9cqw, 1.75rem); }
+.mushaf-head .arabic-name { line-height: 1.7 !important; white-space: nowrap; }
+.mushaf-head > :last-child { text-align: left; }
+@media (min-width: 640px) {
+  .mushaf-page { --bead: 9px; --side: 2.6rem; padding: 0.75rem 0.9rem 1rem var(--side); }
+}
+/* Two rules with a row of beads between them */
+.mushaf-frame {
+  padding: var(--bead);
+  border: calc(var(--bead) * 0.3) solid var(--frame);
+  border-radius: var(--bead);
+  background: radial-gradient(circle, var(--frame) 23%, transparent 32%) 0 0 / var(--bead) var(--bead) round;
+}
+.mushaf-lines { border: 1px solid var(--frame); border-radius: 2px; background: var(--page); }
+.mushaf-line {
+  position: relative;
+  padding: 0 0.25em 0 0.5em; /* waqf signs at a line's end hang into the wider side */
+  border-bottom: 1px solid var(--rule);
+  font-family: 'IndoPak';
   direction: rtl;
+  /* 17.3em is the width of most printed lines; fit() closes up the denser ones. */
+  font-size: calc(100cqw / var(--line-em, 17.3));
+  line-height: 2;
+  word-spacing: -0.06em;
+  white-space: nowrap;
+  text-align: justify;
+  text-align-last: justify;
+}
+.mushaf-line:last-child { border-bottom: 0; }
+[data-lines='13'] { --line-em: 14.3; }
+.mushaf-line.is-short { text-align-last: center; }
+.mushaf-line.is-measured { width: max-content; padding: 0; }
+.mushaf-ayah { cursor: pointer; border-radius: 0.3em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mushaf-ayah.is-saved { background: var(--saved); }
+.mushaf-ayah:is(.is-playing, .is-selected) { background: var(--soft); }
+.mushaf-ayah.is-target { animation: target 2.2s ease-out; }
+.mushaf-ayah, .mushaf-page { scroll-margin-top: 6rem; }
+/* Beside the line: rukus (number above, ayat below), quarters of the para, sajdahs */
+.beside {
+  position: absolute;
+  right: calc(100% + var(--bead) * 1.6);
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: calc(var(--side) - 2px);
+  color: var(--frame);
+  word-spacing: 0;
+}
+.ruku { display: flex; flex-direction: column; align-items: center; font: 600 clamp(0.62rem, 2.2cqw, 1.05rem)/1 'Scheherazade New', serif; }
+.ruku i { font-style: normal; }
+.ruku .arabic-name { font-size: clamp(1.3rem, 4.6cqw, 2.2rem); line-height: 0.95 !important; }
+.note { writing-mode: vertical-rl; font-size: clamp(0.85rem, 3cqw, 1.4rem); line-height: 1 !important; }
+/* Title of a surah: its ayat, name and rukus in gold frames on a green panel */
+.opening { container-type: inline-size; }
+.opening > .surah-banner { margin-top: 1rem; border: 2px solid var(--leaf); border-radius: 6px; }
+.surah-banner {
+  position: relative;
+  display: flex;
+  direction: rtl;
+  gap: clamp(2px, 1cqw, 8px);
+  padding: clamp(7px, 1.9cqw, 14px) clamp(8px, 2.2cqw, 16px);
+  border-bottom: 2px solid var(--leaf);
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%23e9c46a' stroke-opacity='.32'%3E%3Cpath d='M6 6h10v10H6zM11 4L18 11 11 18 4 11zM0 11h4M18 11h4M11 0v4M11 18v4'/%3E%3C/svg%3E") center;
+}
+.surah-banner::before { content: ''; position: absolute; inset: clamp(2px, 0.6cqw, 4px); border: 1px solid var(--leaf); border-radius: 3px; }
+.cartouche { position: relative; flex: 1; display: grid; place-items: center; height: clamp(2.4rem, 11cqw, 4.2rem); color: var(--leaf-text); }
+.cartouche.is-name { flex: 1.9; }
+.cartouche svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cartouche path { fill: var(--page); stroke: var(--leaf); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.cartouche path + path { fill: none; stroke: var(--panel); stroke-width: 0.8; transform: scale(0.95, 0.87); transform-origin: center; }
+.cartouche .arabic-name { position: relative; line-height: 1 !important; font-size: clamp(0.8rem, 3.7cqw, 1.5rem); font-weight: 700; white-space: nowrap; }
+.cartouche.is-name .arabic-name { font-size: clamp(1.25rem, 6cqw, 2.3rem); color: var(--text); }
+
+/* Arabic view with free-flowing lines: verses run on like a printed mushaf page. */
+.mushaf .ayah-list { @apply rounded-xl border border-line bg-surface; direction: rtl; padding: 1rem 1.25rem; }
+.mushaf .ayah-list .ayah { display: inline; padding: 0; border: 0; background: none; animation: none; cursor: pointer; }
+.mushaf .ayah-list .ayah > :not(.arabic) { display: none; }
+.mushaf .ayah-list .ayah .arabic { display: inline; border-radius: 0.5rem; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mushaf .ayah-list .is-bismillah .arabic { display: block; font-size: min(var(--arabic-size), 7.4vw); padding-bottom: 0.75rem; margin-bottom: 0.75rem; border-bottom: 1px solid var(--line); border-radius: 0; }
+.mushaf .ayah-list .ayah::after { content: none; }
+.mushaf .ayah-list .ayah.is-saved .arabic { background: var(--saved); }
+.mushaf .ayah-list .ayah:is(.is-playing, .is-selected) .arabic { background: var(--soft); }
+.mushaf .ayah-list .ayah.is-target .arabic { animation: target 2.2s ease-out; }
+@media (min-width: 640px) {
+  .mushaf .ayah-list { padding: 2rem 2.5rem; text-align: justify; }
 }
 
-.ayah.is-playing {
-  @apply rounded-2xl bg-emerald-500/[0.06] ring-1 ring-emerald-500/20;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 @media print {
-  header,
-  footer,
-  .no-print,
-  #player {
-    display: none !important;
+  :root, :root.dark, :root.theme-sepia {
+    --bg: #fff; --surface: #fff; --text: #000; --muted: #444; --line: #ccc; --accent: #000; --gold: #000; --page: #fff; --frame: #000; --rule: #999; --leaf: #777; --leaf-text: #000; --panel: #fff;
+    --arabic-size: 1.7rem; --text-size: 0.95rem;
   }
-  body {
-    background: #fff;
-    color: #000;
-  }
+  #site-header, #site-footer, .no-print, #player, dialog { display: none !important; }
+  .ayah, .mushaf-page { break-inside: avoid; }
 }

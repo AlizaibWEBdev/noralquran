@@ -1,0 +1,11 @@
+---
+// "Arabic" shows the running Arabic text alone; the other choices show it with a translation.
+interface Props { items: { label: string; href: string; current: boolean; prefix?: string }[] }
+const { items } = Astro.props;
+---
+<nav class="seg no-print mt-3" aria-label="Reading view">
+  <button type="button" data-view="arabic">Arabic</button>
+  {items.map((i) => (
+    <a href={i.href} data-view={i.current ? 'current' : 'other'}>{i.prefix && <span class="sr-only">{i.prefix} </span>}{i.label}</a>
+  ))}
+</nav>

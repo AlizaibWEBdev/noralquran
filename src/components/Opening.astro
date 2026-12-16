@@ -1,0 +1,23 @@
+---
+// What stands above a surah in a printed Quran: the decorated panel with its ayat, name and rukus,
+// then the Bismillah. scripts/pages.ts copies both onto the printed pages.
+import Bismillah from './Bismillah.astro';
+import type { Surah } from '../lib/quran';
+interface Props { surah: Surah }
+const { surah: s } = Astro.props;
+const digits = (n: number) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+const parts = [['', `آیاتها ${digits(s.ayahCount)}`], ['is-name', `سُورَةُ ${s.arabicName}`], ['', `رکوعاتها ${digits(s.rukuCount)}`]];
+// The frame of one part, drawn twice: a wide band of gold and a hairline inside it.
+const FRAME = 'M1 20C5 19 5 12 8 8C10 4 13 3 17 3H83C87 3 90 4 92 8C95 12 95 19 99 20C95 21 95 28 92 32C90 36 87 37 83 37H17C13 37 10 36 8 32C5 28 5 21 1 20Z';
+---
+<div class="opening">
+  <div class="surah-banner" lang="ar">
+    {parts.map(([cls, text]) => (
+      <span class:list={['cartouche', cls]}>
+        <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d={FRAME} /><path d={FRAME} /></svg>
+        <span class="arabic-name">{text}</span>
+      </span>
+    ))}
+  </div>
+  {s.number !== 1 && s.number !== 9 && <Bismillah />}
+</div>

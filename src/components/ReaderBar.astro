@@ -1,0 +1,22 @@
+---
+// The bar of reading pages: home, where you are, jump to an ayah, full screen and settings, and a floating
+// listen button (on phones it is part of the bottom menu). `rest` completes the page's <h1> for search engines and screen readers without taking space.
+import Icon from './Icon.astro';
+interface Props { title: string; rest?: string }
+const { title, rest = '' } = Astro.props;
+---
+<div id="reader-bar" class="app-bar no-print sticky top-0 z-30">
+  <div class="mx-auto flex h-14 max-w-3xl items-center px-1 sm:px-4">
+    <a href="/" class="icon-btn shrink-0" aria-label="Nur al-Quran home" title="Home"><Icon name="back" /></a>
+    <h1 class="mr-auto min-w-0">
+      <button type="button" data-open="goto" class="icon-btn max-w-full gap-1 px-1" title="Go to another surah or para">
+        <span class="truncate text-lg font-bold">{title}<span class="sr-only">{rest}</span></span><Icon name="down" class="h-4 w-4" />
+      </button>
+    </h1>
+    <select id="ayah-jump" aria-label="Jump to ayah" class="mr-1 h-10 shrink-0 rounded-lg border px-2 text-sm font-semibold"></select>
+    <button type="button" data-full-screen class="icon-btn" aria-label="Full-screen reading" title="Full-screen reading (F)"><Icon name="full" /></button>
+    <button type="button" data-open="settings" class="icon-btn max-sm:hidden" aria-label="Reading settings" title="Reading settings"><span class="text-lg leading-none">Aa</span></button>
+  </div>
+  <div id="progress" class="absolute bottom-0 left-0 h-0.5 w-full origin-left" style="transform:scaleX(0);background:var(--bar-gold)"></div>
+</div>
+<button type="button" id="listen" data-play-here class="no-print" title="Listen from the ayah on screen"><Icon name="listen" /><span>Listen</span></button>

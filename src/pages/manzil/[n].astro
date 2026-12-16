@@ -1,0 +1,67 @@
+---
+// One of the seven manzils, in Arabic only: the whole Quran in a week.
+import Base from '../../layouts/Base.astro';
+import AyahBlock from '../../components/AyahBlock.astro';
+import Opening from '../../components/Opening.astro';
+import MushafPages from '../../components/MushafPages.astro';
+import Pager from '../../components/Pager.astro';
+import PrevNext from '../../components/PrevNext.astro';
+import ReaderBar from '../../components/ReaderBar.astro';
+import { SITE, getManzils, getSurah, manzilUrl, popularName, surahUrl, type Manzil } from '../../lib/quran';
+
+export function getStaticPaths() {
+  return getManzils().map((manzil) => ({ params: { n: String(manzil.number) }, props: { manzil } }));
+}
+
+interface Props { manzil: Manzil }
+const { manzil: m } = Astro.props;
+const path = manzilUrl(m.number);
+const groups = m.surahs.map((n) => ({ s: getSurah(n), ayahs: getSurah(n).ayahs }));
+const name = (n: number) => `Surah ${popularName(getSurah(n))}`;
+const first = name(m.surahs[0]);
+const last = name(m.surahs[m.surahs.length - 1]);
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: `Quran Manzil ${m.number}`,
+  position: m.number,
+  inLanguage: 'ar',
+  url: SITE + path,
+  isPartOf: { '@type': 'Book', name: 'The Holy Quran', inLanguage: 'ar' },
+}];
+---
+
+<Base
+  title={`Quran Manzil ${m.number} of 7 – Read ${first} to ${last}`}
+  description={`Read Manzil ${m.number} of the Quran online, from ${first} to ${last}, in the IndoPak script as in a printed Quran, with audio. The seven manzils complete the Quran in a week.`}
+  path={path}
+  crumbs={[{ name: `Manzil ${m.number}`, url: path }]}
+  jsonLd={jsonLd}
+  reader
+  ogType="article"
+>
+  <ReaderBar title={`Manzil ${m.number}`} rest={` of the Quran: ${first} to ${last}`} />
+  <div class="wrap">
+    <a id="resume" hidden class="btn no-print mt-3 w-full"></a>
+    <MushafPages surahs={groups.map((g) => g.s)} />
+    {groups.map(({ s, ayahs }) => (
+      <section class="passage mt-4">
+        <Opening surah={s} />
+        <div class="ayah-list mt-2" data-surah-name={s.arabicName}>
+          {ayahs.map((a) => <AyahBlock ayah={a} surah={s} langs={[]} manySurahs />)}
+        </div>
+      </section>
+    ))}
+    <Pager />
+    <PrevNext
+      label="Manzil navigation"
+      prev={m.number > 1 ? { href: manzilUrl(m.number - 1), label: 'Previous', title: `Manzil ${m.number - 1}` } : null}
+      next={m.number < 7 ? { href: manzilUrl(m.number + 1), label: 'Next', title: `Manzil ${m.number + 1}` } : null}
+    />
+    <section class="no-print mt-14 space-y-3">
+      <h2 class="h2">About Manzil {m.number}</h2>
+      <p class="leading-relaxed">The Quran is divided into seven manzils of similar length, so that reading one a day completes it in a week. Manzil {m.number} has {m.ayahs.length} ayat, from {first} to {last}.</p>
+      <p class="leading-relaxed">Read its surahs with translation: {m.surahs.map((n, i) => <>{i > 0 && ', '}<a href={surahUrl(getSurah(n))} class="link">{popularName(getSurah(n))}</a></>)}.</p>
+    </section>
+  </div>
+</Base>

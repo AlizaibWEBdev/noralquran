@@ -1,7 +1,14 @@
 ---
 import '../styles/global.css';
+import indopakFont from '../fonts/indopak.woff2?url';
+import urduFontFile from '../fonts/noto-nastaliq-urdu.woff2?url';
 import { SITE, SITE_NAME, getSurahs, surahUrl, popularName } from '../lib/quran';
 import { COLLECTIONS } from '../lib/collections';
+import { RECITERS } from '../lib/options';
+import Icon from '../components/Icon.astro';
+import Settings from '../components/Settings.astro';
+import AyahSheet from '../components/AyahSheet.astro';
+import Report from '../components/Report.astro';
 
 export interface Crumb {
   name: string;
@@ -16,19 +23,25 @@ interface Props {
   noindex?: boolean;
   crumbs?: Crumb[];
   jsonLd?: Record<string, unknown>[];
-  urduFont?: boolean;
+  urduFont?: boolean; // Urdu is the main text of the page, so fetch its font first
+  // Pages with a ReaderBar use it instead of the site header.
+  reader?: boolean;
   ogType?: string;
 }
 
-const { title, description, path, canonical = path, noindex = false, crumbs = [], jsonLd = [], urduFont = false, ogType = 'website' } = Astro.props;
+const { title, description, path, canonical = path, noindex = false, crumbs = [], jsonLd = [], urduFont = false, reader = false, ogType = 'website' } = Astro.props;
 const canonicalUrl = SITE + (canonical === '/' ? '/' : canonical);
 const ogImage = 'https://raw.githubusercontent.com/The-Quran-Project/Quran-Audio/main/banner.png';
 
+// Browsers only download the families a page actually uses, so the optional Quran faces cost nothing here.
 const fonts = [
-  'family=Inter:wght@400;500;600;700;800',
+  'family=Figtree:wght@400;500;600;700;800',
+  'family=Source+Serif+4:opsz,wght@8..60,400;8..60,600',
   'family=Scheherazade+New:wght@400;700',
-  urduFont && 'family=Noto+Nastaliq+Urdu:wght@400;600',
-].filter(Boolean).join('&');
+  'family=Amiri+Quran',
+  'family=Noto+Naskh+Arabic:wght@400',
+  'family=Noto+Sans+Bengali:wght@400;600',
+].join('&');
 
 const schema = [
   ...jsonLd,
@@ -46,6 +59,33 @@ const schema = [
     : []),
 ];
 
+// Icon sprite, referenced by components/Icon.astro.
+const ICONS = {
+  play: 'M7 4.5v15l12-7.5z',
+  pause: 'M8 5v14M16 5v14',
+  prev: 'M18 6v12l-9-6zM6 6v12',
+  next: 'M6 6v12l9-6zM18 6v12',
+  volume: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',
+  mute: 'M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',
+  repeat: 'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3',
+  bookmark: 'M6 4h12v17l-6-4.5L6 21z',
+  share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',
+  search: 'M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M16.2 16.2L21 21',
+  book: 'M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14',
+  down: 'M6 9l6 6 6-6',
+  back: 'M15 5l-7 7 7 7',
+  right: 'M9 5l7 7-7 7',
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  gear: 'M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  listen: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  flag: 'M6 21V4h12l-3 4.5L18 13H6',
+  close: 'M6 6l12 12M18 6L6 18',
+  download: 'M12 3v12M8 11l4 4 4-4M5 20h14',
+  print: 'M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z',
+};
+
 const popular = [36, 67, 55, 56, 18, 73, 1, 2, 62, 48].map((n) => getSurahs()[n - 1]);
 ---
 
@@ -53,7 +93,7 @@ const popular = [36, 67, 55, 56, 18, 73, 1, 2, 62, 48].map((n) => getSurahs()[n 
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
@@ -71,10 +111,13 @@ const popular = [36, 67, 55, 56, 18, 73, 1, 2, 62, 48].map((n) => getSurahs()[n 
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <meta name="theme-color" content="#10b981" />
+    <meta name="theme-color" content="#0f4a37" />
     <link rel="icon" href="/quraan.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
 
+    {ogType === 'article' && <link rel="preload" href={indopakFont} as="font" type="font/woff2" crossorigin />}
+    {urduFont && <link rel="preload" href={urduFontFile} as="font" type="font/woff2" crossorigin />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} />
@@ -85,111 +128,162 @@ const popular = [36, 67, 55, 56, 18, 73, 1, 2, 62, 48].map((n) => getSurahs()[n 
     <script is:inline>
       try {
         const p = JSON.parse(localStorage.getItem('nur_prefs') || '{}');
-        const c = document.documentElement.classList;
-        const dark = localStorage.getItem('theme');
-        if (dark === 'dark' || (!dark && matchMedia('(prefers-color-scheme: dark)').matches)) c.add('dark');
-        if (p.size) document.documentElement.style.setProperty('--arabic-size', p.size + 'rem');
-        if (p.hideTranslit) c.add('hide-translit');
+        const r = document.documentElement, c = r.classList;
+        const theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        if (theme === 'dark') c.add('dark');
+        if (theme === 'sepia') c.add('theme-sepia');
+        if (p.size) r.style.setProperty('--arabic-size', p.size + 'rem');
+        if (p.textSize) r.style.setProperty('--text-size', p.textSize + 'rem');
+        if (p.font) c.add('script-madinah', 'quran-' + p.font);
+        if (p.showTranslit) c.add('show-translit');
         if (p.hideTranslation) c.add('hide-translation');
-        if (p.mushaf) c.add('mushaf');
+        // Surahs and paras open as Quran pages until the reader picks a translation.
+        if (/^\/(surah\/[^/]+|(para|manzil)\/\d+)\/?$/.test(location.pathname)) r.dataset.arabicFirst = '';
+        if ((p.mushaf ?? 'arabicFirst' in r.dataset) || location.pathname.startsWith('/manzil/')) c.add('mushaf'); // manzils have no translation
+        if (p.layout) c.add(p.layout === '13' ? 'lines-13' : 'flow');
+        // Hide the list until scripts/pages.ts has laid out the pages, so it does not flash.
+        if (c.contains('mushaf') && !p.font && p.layout !== 'flow') c.add('paged');
+        if (p.tajweed) c.add('tajweed');
+        if (p.urdu) c.add('urdu-loading'); // until scripts/urdu.ts has the chosen translation
       } catch (e) {}
     </script>
   </head>
-  <body class="flex min-h-screen flex-col font-sans">
-    <header class="sticky top-0 z-40 border-b border-slate-200/60 bg-paper/95 backdrop-blur dark:border-slate-800/60 dark:bg-ink/95">
-      <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4" aria-label="Main">
-        <a href="/" class="flex items-center gap-3 font-extrabold tracking-tight">
-          <img src="/quraan.png" alt="" width="36" height="36" class="h-9 w-9 rounded-xl" />
-          <span class="text-lg">Nur al-Quran</span>
-        </a>
-        <div class="flex items-center gap-1 text-sm font-semibold">
-          <a href="/#surahs" class="hidden rounded-lg px-3 py-2 hover:bg-slate-100 sm:block dark:hover:bg-slate-800">Surahs</a>
-          <a href="/para" class="hidden rounded-lg px-3 py-2 hover:bg-slate-100 sm:block dark:hover:bg-slate-800">Para</a>
-          <a href="/bookmarks" class="rounded-lg px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">Bookmarks</a>
-          <button type="button" id="settings-toggle" class="rounded-lg px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800" aria-expanded="false" aria-controls="settings">Settings</button>
-        </div>
-      </nav>
-      <div id="settings" hidden class="mx-auto max-w-6xl px-4 pb-4">
-        <div class="ml-auto grid max-w-sm gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-sm shadow-xl dark:border-slate-800 dark:bg-slate-900">
-          <label class="flex items-center justify-between gap-4">Dark mode <input type="checkbox" data-pref="dark" /></label>
-          <label class="flex items-center justify-between gap-4">Show transliteration <input type="checkbox" data-pref="translit" /></label>
-          <label class="flex items-center justify-between gap-4">Show translation <input type="checkbox" data-pref="translation" /></label>
-          <label class="flex items-center justify-between gap-4">Mushaf mode (Arabic only) <input type="checkbox" data-pref="mushaf" /></label>
-          <label class="grid gap-2">Arabic size <input type="range" min="1.4" max="3.6" step="0.1" data-pref="size" /></label>
-        </div>
-      </div>
-    </header>
+  <body class="flex min-h-screen flex-col">
+    <svg class="hidden">{Object.entries(ICONS).map(([name, d]) => <symbol id={`i-${name}`} viewBox="0 0 24 24"><path d={d} /></symbol>)}</svg>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3">Skip to content</a>
+
+    {!reader && (
+      <header id="site-header" class="app-bar sticky top-0 z-40">
+        <nav class="wrap-wide flex h-14 items-center justify-between gap-2" aria-label="Main">
+          <a href="/" class="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight">
+            <img src="/quraan.png" alt="" width="32" height="32" class="h-8 w-8" />
+            <span class="whitespace-nowrap">Nur al-Quran</span>
+          </a>
+          <div class="flex items-center">
+            <a href="/#surahs" class="icon-btn max-sm:hidden sm:px-3">Surahs</a>
+            <a href="/para" class="icon-btn max-sm:hidden sm:px-3">Para</a>
+            <button type="button" data-open="goto" class="icon-btn max-sm:hidden" aria-label="Search surah, para or ayah" title="Search (press /)"><Icon name="search" /></button>
+            <a href="/bookmarks" class="icon-btn max-sm:hidden" aria-label="Bookmarks" title="Bookmarks"><Icon name="bookmark" /></a>
+            <button type="button" data-open="settings" class="icon-btn max-sm:hidden" aria-label="Reading settings" title="Reading settings"><span class="text-lg leading-none">Aa</span></button>
+          </div>
+        </nav>
+      </header>
+    )}
+
+    <main id="main" class="flex-1 pb-20">
+      <slot />
+    </main>
 
     {crumbs.length > 0 && (
-      <nav aria-label="Breadcrumb" class="no-print mx-auto w-full max-w-6xl px-4 pt-4 text-xs text-slate-500">
-        <ol class="flex flex-wrap items-center gap-1">
-          <li><a href="/" class="hover:text-emerald-600">Home</a></li>
+      <nav aria-label="Breadcrumb" class="no-print wrap-wide pb-6 text-sm text-muted">
+        <ol class="flex flex-wrap items-center gap-1.5">
+          <li><a href="/" class="hover:text-accent">Home</a></li>
           {crumbs.map((c, i) => (
-            <li class="flex items-center gap-1">
+            <li class="flex items-center gap-1.5">
               <span aria-hidden="true">/</span>
-              {i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.url} class="hover:text-emerald-600">{c.name}</a>}
+              {i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.url} class="hover:text-accent">{c.name}</a>}
             </li>
           ))}
         </ol>
       </nav>
     )}
 
-    <main class="flex-1 pb-32">
-      <slot />
-    </main>
-
-    <footer class="border-t border-slate-200 bg-white/60 dark:border-slate-800 dark:bg-slate-900/40">
-      <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-sm sm:grid-cols-2 lg:grid-cols-4">
+    <footer id="site-footer" class="border-t border-line bg-surface">
+      <div class="wrap-wide grid grid-cols-2 gap-8 py-12 text-sm lg:grid-cols-4">
         <div>
-          <h2 class="mb-3 font-bold">Popular Surahs</h2>
-          <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
-            {popular.map((s) => <li><a href={surahUrl(s)} class="hover:text-emerald-600">Surah {popularName(s)}</a></li>)}
+          <h2 class="mb-2 text-base font-bold">Popular Surahs</h2>
+          <ul class="text-muted">
+            {popular.map((s) => <li><a href={surahUrl(s)} class="block py-1.5 hover:text-accent">Surah {popularName(s)}</a></li>)}
           </ul>
         </div>
         <div>
-          <h2 class="mb-3 font-bold">Read by Para</h2>
-          <ul class="grid grid-cols-5 gap-1.5 text-slate-600 dark:text-slate-400">
-            {Array.from({ length: 30 }, (_, i) => <li><a href={`/para/${i + 1}`} class="hover:text-emerald-600">{i + 1}</a></li>)}
+          <h2 class="mb-2 text-base font-bold">Read by Para</h2>
+          <ul class="grid grid-cols-6 text-muted">
+            {Array.from({ length: 30 }, (_, i) => <li><a href={`/para/${i + 1}`} class="block py-1.5 hover:text-accent">{i + 1}</a></li>)}
           </ul>
         </div>
         <div>
-          <h2 class="mb-3 font-bold">Collections</h2>
-          <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
-            {COLLECTIONS.map((c) => <li><a href={`/${c.slug}`} class="hover:text-emerald-600">{c.short}</a></li>)}
+          <h2 class="mb-2 text-base font-bold">Collections</h2>
+          <ul class="text-muted">
+            {COLLECTIONS.map((c) => <li><a href={`/${c.slug}`} class="block py-1.5 hover:text-accent">{c.short}</a></li>)}
           </ul>
         </div>
         <div>
-          <h2 class="mb-3 font-bold">Nur al-Quran</h2>
-          <ul class="space-y-1.5 text-slate-600 dark:text-slate-400">
-            <li><a href="/about" class="hover:text-emerald-600">About & Sources</a></li>
-            <li><a href="/donate" class="hover:text-emerald-600">Donate</a></li>
+          <h2 class="mb-2 text-base font-bold">Nur al-Quran</h2>
+          <ul class="text-muted">
+            <li><a href="/about" class="block py-1.5 hover:text-accent">About & Sources</a></li>
+            <li><a href="/donate" class="block py-1.5 hover:text-accent">Donate</a></li>
+            <li><button type="button" data-install hidden class="block py-1.5 hover:text-accent">Install the app</button></li>
           </ul>
-          <p class="mt-4 text-xs leading-relaxed text-slate-500">
-            Arabic text: Tanzil (Uthmani). Translations: Saheeh International, Fateh Muhammad Jalandhry, Muhiuddin Khan. Tafsir: Ibn Kathir, Ma'ariful Qur'an, Tazkirul Quran.
+          <p class="mt-4 text-xs leading-relaxed text-muted">
+            Arabic text and font: QuranWBW and Quran.com (IndoPak), Tanzil (Madinah). Translations: Saheeh International, Kanzul Iman (Imam Ahmed Raza Khan), Fateh Muhammad Jalandhry, Muhiuddin Khan. Tafsir: Ibn Kathir, Ma'ariful Qur'an, Tazkirul Quran.
           </p>
         </div>
       </div>
     </footer>
 
-    <div id="player" hidden class="fixed inset-x-0 bottom-0 z-50 p-3">
-      <div class="mx-auto flex max-w-3xl items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-        <button type="button" data-player="toggle" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-bold text-white" aria-label="Play or pause">▶</button>
-        <div class="min-w-0 flex-1">
-          <p data-player="title" class="truncate text-sm font-bold"></p>
-          <p data-player="sub" class="truncate text-xs text-emerald-700 dark:text-emerald-400"></p>
-          <input data-player="seek" type="range" min="0" value="0" step="0.1" class="mt-1 w-full accent-emerald-600" aria-label="Seek" />
+    <nav id="bottom-nav" class="no-print sm:hidden" aria-label="Menu">
+      <a href="/" aria-current={path === '/' ? 'page' : undefined}><Icon name="home" /><span>Home</span></a>
+      <button type="button" data-open="goto"><Icon name="search" /><span>Search</span></button>
+      {reader && <button type="button" data-play-here class="is-listen" title="Listen from the ayah on screen"><Icon name="listen" /><span>Listen</span></button>}
+      <a href="/bookmarks" aria-current={path === '/bookmarks' ? 'page' : undefined}><Icon name="bookmark" /><span>Saved</span></a>
+      <button type="button" data-open="settings"><Icon name="gear" /><span>Settings</span></button>
+    </nav>
+
+    <div id="player" hidden role="region" aria-label="Audio player">
+      <input data-player="seek" type="range" min="0" value="0" step="0.1" class="block h-4 w-full" aria-label="Seek" />
+      <div class="grid grid-cols-[1fr_auto] items-center gap-x-2 sm:grid-cols-[1fr_auto_1fr]">
+        <div class="min-w-0 px-1">
+          <p class="flex items-baseline gap-2"><span data-player="title" class="truncate font-bold"></span><span data-player="sub" class="shrink-0 text-xs text-muted"></span></p>
+          <select data-reciter class="-ml-1 h-8 max-w-full cursor-pointer truncate rounded-md bg-transparent pr-1 text-sm text-muted hover:bg-soft hover:text-accent" aria-label="Reciter">
+            {RECITERS.map((r, i) => <option value={String(i + 1)}>{r.name}</option>)}
+          </select>
         </div>
-        <button type="button" data-player="prev" class="px-2 text-lg" aria-label="Previous verse">⏮</button>
-        <button type="button" data-player="next" class="px-2 text-lg" aria-label="Next verse">⏭</button>
-        <button type="button" data-player="close" class="px-2 text-lg text-slate-400" aria-label="Close player">✕</button>
+        <div class="flex items-center justify-center gap-x-1 max-sm:order-last max-sm:col-span-2">
+          <button type="button" data-player="speed" class="icon-btn">1×</button>
+          <button type="button" data-player="prev" class="icon-btn" aria-label="Previous ayah"><Icon name="prev" /></button>
+          <button type="button" data-player="toggle" class="mx-1 inline-flex h-12 w-12 items-center justify-center rounded-full bg-btn text-btn-text" aria-label="Pause"><Icon name="pause" /></button>
+          <button type="button" data-player="next" class="icon-btn" aria-label="Next ayah"><Icon name="next" /></button>
+          <button type="button" data-player="repeat" class="icon-btn" aria-pressed="false" aria-label="Repeat this ayah" title="Repeat this ayah"><Icon name="repeat" /></button>
+        </div>
+        <div class="flex items-center justify-end">
+          {/* Phones have volume keys, and iPhones ignore volume set by a page. */}
+          <div class="flex items-center max-sm:hidden">
+            <button type="button" data-player="mute" class="icon-btn" aria-label="Mute"><Icon name="volume" /></button>
+            <input data-player="volume" type="range" min="0" max="1" value="1" step="0.05" class="w-20" aria-label="Volume" />
+          </div>
+          <button type="button" data-player="close" class="icon-btn" aria-label="Close player"><Icon name="close" /></button>
+        </div>
       </div>
       <audio data-player="audio" preload="none"></audio>
     </div>
 
+    <dialog id="goto" aria-label="Go to surah, para or ayah">
+      <div class="flex h-full flex-col">
+        <div class="flex items-center gap-2 border-b border-line p-3">
+          <Icon name="search" class="ml-1 text-muted" />
+          <input id="goto-input" type="search" autocomplete="off" spellcheck="false" placeholder="Surah, 2:255, or any words" aria-label="Surah name, number, ayah, para or words from an ayah" aria-controls="goto-list" class="h-11 min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-muted" />
+          <button type="button" data-close class="icon-btn" aria-label="Close"><Icon name="close" /></button>
+        </div>
+        <div id="goto-list" class="flex-1 overflow-y-auto overscroll-contain p-2"></div>
+      </div>
+    </dialog>
+    <Settings />
+    {reader && <AyahSheet />}
+    {ogType === 'article' && <Report />}
+    <div id="toast" role="status" class="pointer-events-none fixed inset-x-0 bottom-36 z-50 mx-auto w-fit max-w-[90vw] rounded-lg bg-text px-4 py-2.5 text-sm font-semibold text-bg opacity-0 transition-opacity"></div>
+
     <script>
       import '../scripts/settings';
+      import '../scripts/goto';
+      import '../scripts/reader';
+      import '../scripts/ayah-sheet';
+      import '../scripts/full-screen';
       import '../scripts/player';
       import '../scripts/bookmarks';
+      import '../scripts/report';
+      import '../scripts/awake';
+      import '../scripts/app';
     </script>
   </body>
 </html>

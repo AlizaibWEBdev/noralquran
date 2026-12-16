@@ -76,7 +76,7 @@ export function surahFaq(s: Surah, lang: Lang) {
   }
   items.push({
     q: `Can I listen to ${t} online?`,
-    a: `Yes. Press "Listen" to play the full surah verse by verse in the voice of Mishary Rashid Alafasy, or tap Play on any ayah to start from there. The current verse is highlighted as it plays.`,
+    a: `Yes. Press play at the top of the page to hear the full surah verse by verse in the voice of Mishary Rashid Alafasy, or tap Play on any ayah to start from there. The current verse is highlighted as it plays.`,
   });
   if (lang !== 'english') {
     const tr = TRANSLATIONS[lang];

@@ -12,10 +12,21 @@ const QAPI = 'https://quranapi.pages.dev/api';
 const EDITIONS = {
   arabic: 'quran-uthmani',
   english: 'en.sahih',
-  urdu: 'ur.jalandhry',
+  'urdu-kanzuliman': 'ur.kanzuliman',
+  'urdu-jalandhry': 'ur.jalandhry',
   bangla: 'bn.bengali',
   transliteration: 'en.transliteration',
 };
+
+// The Kanzul Iman text still carries footnote numbers such as "ف۳۲۵)" and sajdah labels from a printed
+// edition in about 70 ayahs. Remove those and nothing else (7:155 has a real number, ۷۰).
+const cleanKanzulIman = (text) =>
+  text
+    .replace(/\s*\(?\s*السجد\s?ة\s*\)?\s*[۔\s]*[۰-۹]+\s*\)?\s*$/u, '')
+    .replace(/\s*(?:\([\u064F\u0656]?|۰)?\s*ف\s?[۰-۹]+(?:\s*\))?/gu, '')
+    .replace(/\s*\([\u064F\u0656]?\s*[۰-۹]+\s*\)/gu, '')
+    .replace(/،\s*[۰-۹]+\)\s*$/u, '،')
+    .trim();
 
 const exists = (p) => access(p).then(() => true, () => false);
 
@@ -57,7 +68,10 @@ await save('meta.json', `${CLOUD}/meta`, (d) => d.data);
 for (const [name, edition] of Object.entries(EDITIONS)) {
   await save(`editions/${name}.json`, `${CLOUD}/quran/${edition}`, (d) => ({
     edition: d.data.edition,
-    surahs: d.data.surahs,
+    surahs:
+      edition === 'ur.kanzuliman'
+        ? d.data.surahs.map((s) => ({ ...s, ayahs: s.ayahs.map((a) => ({ ...a, text: cleanKanzulIman(a.text) })) }))
+        : d.data.surahs,
   }));
 }
 

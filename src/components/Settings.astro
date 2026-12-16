@@ -1,0 +1,71 @@
+---
+import Icon from './Icon.astro';
+import { RECITERS, URDU } from '../lib/options';
+
+const themes = [['auto', 'Auto'], ['light', 'Light'], ['sepia', 'Sepia'], ['dark', 'Dark']];
+// IndoPak is the print used in Pakistan, India and Bangladesh; the other three show the Madinah text.
+const faces = [
+  ['', 'IndoPak', 'IndoPak', 'الرَّحْمٰنِ'],
+  ['madinah', 'Madinah', "'Scheherazade New'", 'ٱلرَّحْمَٰنِ'],
+  ['amiri', 'Amiri', "'Amiri Quran'", 'ٱلرَّحْمَٰنِ'],
+  ['naskh', 'Naskh', "'Noto Naskh Arabic'", 'ٱلرَّحْمَٰنِ'],
+];
+// How the Arabic view is laid out: two printed IndoPak editions, or lines that fit the screen.
+const layouts = [['', '15 lines'], ['13', '13 lines'], ['flow', 'No pages']];
+// Keys match scripts/tajweed.ts
+const rules = [['g', 'Ghunnah'], ['i', 'Idgham'], ['k', 'Ikhfa'], ['b', 'Iqlab'], ['q', 'Qalqalah'], ['m', 'Madd']];
+---
+
+<dialog id="settings" aria-labelledby="settings-h">
+  <div class="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface py-2 pr-2 pl-5">
+    <h2 id="settings-h" class="text-lg font-bold">Reading settings</h2>
+    <button type="button" data-close class="icon-btn" aria-label="Close settings"><Icon name="close" /></button>
+  </div>
+  <div class="grid gap-6 p-5">
+    <fieldset>
+      <legend class="mb-2 font-semibold">Background</legend>
+      <div class="seg">{themes.map(([v, l]) => <label><input type="radio" name="theme" value={v} />{l}</label>)}</div>
+    </fieldset>
+    <label class="block">
+      <span class="mb-1 flex justify-between font-semibold">Arabic size <output data-out="size" class="font-normal text-muted"></output></span>
+      <input type="range" min="1.4" max="4.4" step="0.05" data-range="size" class="h-8 w-full" />
+    </label>
+    <label class="block">
+      <span class="mb-1 flex justify-between font-semibold">Translation size <output data-out="textSize" class="font-normal text-muted"></output></span>
+      <input type="range" min="0.9" max="1.9" step="0.025" data-range="textSize" class="h-8 w-full" />
+    </label>
+    <fieldset>
+      <legend class="mb-2 font-semibold">Arabic style</legend>
+      <div class="seg">
+        {faces.map(([v, l, f, sample]) => (
+          <label class="flex-col py-2"><input type="radio" name="font" value={v} /><span class="text-2xl leading-loose" lang="ar" dir="rtl" style={`font-family:${f}`}>{sample}</span>{l}</label>
+        ))}
+      </div>
+      <p class="mt-2 text-sm text-muted">IndoPak is the print used in Pakistan, India and Bangladesh. The others use the Madinah print.</p>
+    </fieldset>
+    <fieldset>
+      <legend class="mb-2 font-semibold">Quran page</legend>
+      <div class="seg">{layouts.map(([v, l]) => <label><input type="radio" name="layout" value={v} />{l}</label>)}</div>
+      <p class="mt-2 text-sm text-muted">Arabic view breaks every page and line where a printed IndoPak Quran does. 13 lines has larger letters.</p>
+    </fieldset>
+    <div class="grid gap-1">
+      <label class="flex min-h-11 items-center justify-between gap-4 font-semibold">Tajweed colours <input type="checkbox" class="switch" data-flag="tajweed" /></label>
+      <p class="tajweed-key flex-wrap gap-x-4 gap-y-1 pb-2 text-sm">{rules.map(([k, l]) => <span style={`color:var(--tajweed-${k})`}>{l}</span>)}<span class="madinah-only basis-full text-muted">Colours show on the IndoPak style only.</span></p>
+      <label class="flex min-h-11 items-center justify-between gap-4 font-semibold">Translation <input type="checkbox" class="switch" data-flag="hideTranslation" data-invert /></label>
+      <label class="flex min-h-11 items-center justify-between gap-4 font-semibold">Transliteration <input type="checkbox" class="switch" data-flag="showTranslit" /></label>
+    </div>
+    <fieldset id="urdu-choice">
+      <legend class="mb-2 font-semibold">Urdu translation</legend>
+      <div class="seg">{URDU.map((u) => <label><input type="radio" name="urdu" value={u.id} />{u.name}</label>)}</div>
+    </fieldset>
+    <label class="flex min-h-11 items-center justify-between gap-4 font-semibold">Keep the screen on <input type="checkbox" class="switch" data-flag="allowSleep" data-invert /></label>
+    <label class="block">
+      <span class="mb-2 block font-semibold">Reciter</span>
+      <select id="reciter" data-reciter class="h-12 w-full rounded-lg border border-line bg-bg px-3">
+        {RECITERS.map((r, i) => <option value={String(i + 1)}>{r.name}</option>)}
+      </select>
+    </label>
+    <button type="button" data-install hidden class="btn btn-primary"><Icon name="download" />Install the app</button>
+    <button type="button" id="settings-reset" class="btn">Reset to defaults</button>
+  </div>
+</dialog>

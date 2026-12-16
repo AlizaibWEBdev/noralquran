@@ -1,8 +1,8 @@
-import { SITE, getSurahs, isAyahIndexable, surahUrl, ayahUrl, paraUrl, type Lang } from './quran';
+import { SITE, getSurahs, isAyahIndexable, surahUrl, ayahUrl, manzilUrl, paraUrl, type Lang } from './quran';
 import { COLLECTIONS, CANONICAL_OVERRIDES } from './collections';
 
 export const SITEMAPS: Record<string, () => string[]> = {
-  pages: () => ['/', '/para', '/about', ...COLLECTIONS.map((c) => `/${c.slug}`), ...Array.from({ length: 30 }, (_, i) => paraUrl(i + 1))],
+  pages: () => ['/', '/para', '/about', ...COLLECTIONS.map((c) => `/${c.slug}`), ...Array.from({ length: 30 }, (_, i) => paraUrl(i + 1)), ...Array.from({ length: 7 }, (_, i) => manzilUrl(i + 1))],
   surahs: () => getSurahs().map((s) => surahUrl(s)),
   translations: () => getSurahs().flatMap((s) => (['urdu', 'bangla'] as Lang[]).map((l) => surahUrl(s, l))),
   // Only ayah pages that pass the thin-content gate, and are their own canonical.

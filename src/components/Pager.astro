@@ -1,0 +1,9 @@
+---
+// Moves a long surah, para or manzil on by three printed pages; see scripts/pages.ts.
+import Icon from './Icon.astro';
+---
+<nav id="pager" hidden class="no-print mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2" aria-label="Pages">
+  <button type="button" data-turn="-1" class="btn justify-self-start"><Icon name="back" />Back</button>
+  <output class="text-center text-sm text-muted"></output>
+  <button type="button" data-turn="1" class="btn btn-primary justify-self-end">Next<Icon name="right" /></button>
+</nav>

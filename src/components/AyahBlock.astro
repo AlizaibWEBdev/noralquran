@@ -1,46 +1,42 @@
 ---
+import Icon from './Icon.astro';
 import { TRANSLATIONS, ayahUrl, popularName, type Ayah, type Lang, type Surah } from '../lib/quran';
 
 interface Props {
   ayah: Ayah;
   surah: Surah;
-  langs: Lang[];
-  // Link the verse number to its own ayah page (off on the ayah page itself).
-  link?: boolean;
-  // Show "Surah X 36:5" instead of just "36:5" (collections, paras span surahs).
-  showSurah?: boolean;
+  langs: Lang[]; // none on Arabic-only pages
+  // In a list, options open in a menu on tap. On the ayah's own page they are laid out as buttons.
+  single?: boolean;
+  // Pages spanning several surahs need the surah in the element id to keep ids unique.
+  manySurahs?: boolean;
 }
 
-const { ayah, surah, langs, link = true, showSurah = false } = Astro.props;
+const { ayah, surah, langs, single = false, manySurahs = false } = Astro.props;
 const key = `${ayah.surah}:${ayah.number}`;
-const label = `Surah ${popularName(surah)} · Ayah ${ayah.number}`;
-const tag = showSurah ? `${popularName(surah)} ${key}` : key;
+const url = ayahUrl(surah, ayah.number);
+const id = manySurahs ? `ayah-${ayah.surah}-${ayah.number}` : `ayah-${ayah.number}`;
 ---
 
-<article class="ayah border-b border-slate-100 px-2 py-8 dark:border-slate-800/60" id={`ayah-${ayah.number}`} data-ayah={key} data-label={label}>
-  <div class="no-print mb-4 flex items-center justify-between gap-2 text-xs font-semibold">
-    {link
-      ? <a href={ayahUrl(surah, ayah.number)} class="rounded-full bg-slate-100 px-3 py-1 text-slate-600 hover:bg-emerald-600 hover:text-white dark:bg-slate-800 dark:text-slate-300">{tag}</a>
-      : <span class="rounded-full bg-slate-100 px-3 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{tag}</span>}
-    <div class="flex items-center gap-1 text-slate-500">
-      {ayah.sajda && <span class="rounded-full bg-amber-100 px-2 py-1 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">Sajda</span>}
-      <button type="button" data-play={key} class="rounded-lg px-2 py-1 hover:text-emerald-600" aria-label={`Play ayah ${key}`}>▶ Play</button>
-      <button type="button" data-bookmark={key} class="rounded-lg px-2 py-1 hover:text-emerald-600" aria-pressed="false">☆ Save</button>
-      {link && <a href={`${ayahUrl(surah, ayah.number)}#tafsir`} class="rounded-lg px-2 py-1 hover:text-emerald-600">Tafsir</a>}
-    </div>
-  </div>
-  <p class="arabic text-right text-slate-900 dark:text-slate-50" lang="ar" dir="rtl">
-    {ayah.arabic}<span class="ayah-mark" aria-label={`Ayah ${ayah.number}`}>{ayah.number}</span>
-  </p>
-  <p class="translit mt-3 text-sm italic text-slate-500 dark:text-slate-400">{ayah.transliteration}</p>
-  {langs.map((l) => (
-    <p
-      class:list={['translation mt-3 leading-relaxed text-slate-700 dark:text-slate-300', l === 'urdu' ? 'urdu text-right text-lg' : 'text-base']}
-      lang={TRANSLATIONS[l].code}
-      dir={TRANSLATIONS[l].dir}
-    >
-      {langs.length > 1 && <span class="mr-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700/70 dark:text-emerald-400/70" dir="ltr">{TRANSLATIONS[l].label}</span>}
-      {ayah[l]}
-    </p>
+<article class:list={['ayah border-line py-5 sm:py-7', single ? 'border-b px-1' : 'card mb-2 px-4 sm:px-6', key === '1:1' && 'is-bismillah', !single && 'cursor-pointer']} id={id} data-ayah={key} data-label={`Surah ${popularName(surah)} · Ayah ${ayah.number}`} data-url={url} data-lines15={single ? undefined : ayah.lines15} data-lines13={single ? undefined : ayah.lines13} data-juz={single ? undefined : ayah.juz} data-ruku={(!single && ayah.rukuEnd) || undefined} data-sajda={!single && ayah.sajda ? '' : undefined}>
+  <p class="arabic" lang="ar" dir="rtl"><span class="ar-text">{ayah.indopak.text}</span>&nbsp;<span class="ayah-mark" role="img" aria-label={`Ayah ${ayah.number}`}>{ayah.indopak.end}</span>{' '}</p>
+  {!single && (
+    <a href={`${url}#tafsir`} class:list={['more no-print', TRANSLATIONS[langs[0] ?? 'english'].dir === 'rtl' ? 'float-left mr-3' : 'float-right ml-3']} data-more data-astro-prefetch="false" aria-label={`Options for ayah ${key}`} title="Play, save, tafsir, share"><Icon name="more" /></a>
+  )}
+  {ayah.sajda && <p class="mt-2 text-sm font-semibold text-gold">Sajdah</p>}
+  {langs.length > 0 && <p class="translit mt-2">{ayah.transliteration}</p>}
+  {langs.map((l, i) => (
+    <>
+      {langs.length > 1 && <p class:list={['tr-label text-xs font-semibold text-muted', i ? 'mt-4' : 'mt-2']} dir={TRANSLATIONS[l].dir}>{TRANSLATIONS[l].label}</p>}
+      <p class:list={['translation', l, langs.length > 1 ? 'mt-1' : 'mt-2']} lang={TRANSLATIONS[l].code} dir={TRANSLATIONS[l].dir}>{ayah[l]}</p>
+    </>
   ))}
+  {single && (
+    <div class="no-print mt-5 flex flex-wrap gap-2">
+      <button type="button" data-play={key} class="btn btn-primary"><Icon name="play" /><span>Play</span></button>
+      <button type="button" data-bookmark={key} class="btn" aria-pressed="false"><Icon name="bookmark" /><span>Save</span></button>
+      <button type="button" data-share={key} class="btn"><Icon name="share" /><span>Share</span></button>
+      <button type="button" data-report={key} class="btn"><Icon name="flag" /><span>Report a mistake</span></button>
+    </div>
+  )}
 </article>

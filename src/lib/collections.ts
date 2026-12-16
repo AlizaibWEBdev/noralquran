@@ -26,7 +26,7 @@ export const COLLECTIONS: Collection[] = [
     short: 'Ayatul Kursi',
     title: 'Ayatul Kursi – Read Online with Translation & Audio',
     h1: 'Ayatul Kursi (Al-Baqarah 2:255)',
-    arabicTitle: 'آيَةُ ٱلْكُرْسِيّ',
+    arabicTitle: 'آيَةُ الْكُرْسِيّ',
     description:
       'Read Ayatul Kursi (Surah Al-Baqarah 2:255), the Verse of the Throne, in Arabic with English, Urdu and Bangla translation, transliteration, audio and tafsir.',
     intro: [
@@ -39,7 +39,7 @@ export const COLLECTIONS: Collection[] = [
     short: 'Last 2 Ayat of Baqarah',
     title: 'Last 2 Ayat of Surah Baqarah – Read Online (2:285-286)',
     h1: 'Last Two Ayat of Surah Al-Baqarah (2:285–286)',
-    arabicTitle: 'آمَنَ ٱلرَّسُولُ',
+    arabicTitle: 'آمَنَ الرَّسُولُ',
     description:
       'Read the last two ayat of Surah Al-Baqarah (2:285-286, "Amanar Rasool") in Arabic with transliteration, English, Urdu and Bangla translation and audio.',
     intro: [

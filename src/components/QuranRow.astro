@@ -1,0 +1,23 @@
+---
+// One surah or para in a list: open it, or play it without leaving the list.
+import Icon from './Icon.astro';
+import { getSurah, popularName, type Ayah } from '../lib/quran';
+interface Props { n: number; href: string; title: string; sub: string; arabic: string; ayahs: Ayah[] }
+const { n, href, title, sub, arabic, ayahs } = Astro.props;
+// [surah, name, first ayah, last ayah] for each surah in it; scripts/player.ts plays them in order
+const playlist = [...new Set(ayahs.map((a) => a.surah))].map((s) => {
+  const own = ayahs.filter((a) => a.surah === s);
+  return [s, popularName(getSurah(s)), own[0].number, own[own.length - 1].number];
+});
+---
+<li class="card relative flex min-h-18 items-center gap-2 py-2 pr-2 pl-3 hover:border-accent">
+  <span class="star"><span>{n}</span></span>
+  <a href={href} class="flex min-w-0 flex-1 items-center gap-2 before:absolute before:inset-0 before:rounded-xl">
+    <span class="min-w-0 flex-1 pl-1">
+      <span class="block font-bold">{title}</span>
+      <span class="block truncate text-sm text-muted">{sub}</span>
+    </span>
+    <span class="arabic-name text-[1.7rem]" lang="ar">{arabic}</span>
+  </a>
+  <button type="button" data-playlist={JSON.stringify(playlist)} class="play-btn relative z-10" aria-label={`Listen to ${title}`}><Icon name="play" /></button>
+</li>

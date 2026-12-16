@@ -10,6 +10,8 @@ export default defineConfig({
     inlineStylesheets: 'never',
   },
   compressHTML: true,
+  // Load a page on hover/touch so the next surah opens instantly.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   vite: {
     plugins: [tailwindcss()],
   },

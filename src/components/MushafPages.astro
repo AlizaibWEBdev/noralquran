@@ -1,0 +1,12 @@
+---
+// Where scripts/pages.ts lays out the printed pages, with the names it needs for their headings.
+import { PARA_NAMES } from '../lib/names';
+import type { Surah } from '../lib/quran';
+interface Props { surahs: Surah[] }
+const { surahs } = Astro.props;
+const info = {
+  surahs: Object.fromEntries(surahs.map((s) => [s.number, s.arabicName])),
+  paras: Object.fromEntries([...new Set(surahs.flatMap((s) => s.juz))].map((n) => [n, PARA_NAMES[n - 1].arabic])),
+};
+---
+<div id="mushaf-pages" data-info={JSON.stringify(info)}></div>

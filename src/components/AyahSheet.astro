@@ -1,0 +1,27 @@
+---
+// One shared sheet for every ayah on the page: its options and tafsir. Filled in by scripts/ayah-sheet.ts.
+import Icon from './Icon.astro';
+const item = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold hover:bg-soft hover:text-accent';
+---
+<dialog id="ayah-sheet" class="no-print" aria-labelledby="ayah-sheet-h">
+  <div data-grip class="shrink-0 touch-none border-b border-line px-3 pt-2 pb-1">
+    <button type="button" data-tall class="mx-auto block h-4 w-16" aria-label="Make taller" aria-expanded="false"><span class="mx-auto block h-1 w-10 rounded-full bg-line"></span></button>
+    <div class="flex items-center justify-between">
+      <h2 id="ayah-sheet-h" tabindex="-1" autofocus class="pl-2 font-bold outline-none"></h2>
+      <button type="button" data-close class="icon-btn" aria-label="Close"><Icon name="close" /></button>
+    </div>
+  </div>
+  <div class="flex-1 overflow-y-auto overscroll-contain px-3 pb-6 sm:px-5">
+    <div class="flex py-1">
+      <button type="button" data-play="" class={item}><Icon name="play" /><span>Play</span></button>
+      <button type="button" data-bookmark="" class={item}><Icon name="bookmark" /><span>Save</span></button>
+      <button type="button" data-share="" class={item}><Icon name="share" /><span>Share</span></button>
+      <button type="button" data-report="" class={item} aria-label="Report a mistake" title="Report a mistake"><Icon name="flag" /><span>Report</span></button>
+    </div>
+    <div id="ayah-sheet-meaning"></div>
+    <h3 class="mt-4 mb-2 px-2 text-lg font-bold">Tafsir</h3>
+    <div id="ayah-sheet-tabs" class="seg" role="tablist" aria-label="Tafsir authors"></div>
+    <div id="ayah-sheet-tafsir" class="px-2" aria-live="polite"></div>
+    <p class="mt-4 px-2 text-sm"><a id="ayah-sheet-page" href="/" class="link">Open the page of this ayah</a></p>
+  </div>
+</dialog>

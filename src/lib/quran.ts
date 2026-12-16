@@ -4,6 +4,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Marked } from 'marked';
 import { SURAH_NAMES, PARA_NAMES } from './names';
+import INDOPAK from '../data/indopak.json';
+import LINES_15 from '../data/indopak-lines.json';
+import LINES_13 from '../data/indopak-lines-13.json';
+import PARA_STARTS from '../data/para-starts.json';
 
 const DATA = path.resolve(process.cwd(), 'data');
 const readJson = (file: string) => JSON.parse(readFileSync(path.join(DATA, file), 'utf8'));
@@ -15,7 +19,7 @@ export type Lang = 'english' | 'urdu' | 'bangla';
 
 export const TRANSLATIONS: Record<Lang, { label: string; native: string; translator: string; code: string; dir: 'ltr' | 'rtl' }> = {
   english: { label: 'English', native: 'English', translator: 'Saheeh International', code: 'en', dir: 'ltr' },
-  urdu: { label: 'Urdu', native: 'اردو', translator: 'Fateh Muhammad Jalandhry', code: 'ur', dir: 'rtl' },
+  urdu: { label: 'Urdu', native: 'اردو', translator: 'Imam Ahmed Raza Khan (Kanzul Iman)', code: 'ur', dir: 'rtl' },
   bangla: { label: 'Bangla', native: 'বাংলা', translator: 'Muhiuddin Khan', code: 'bn', dir: 'ltr' },
 };
 
@@ -23,16 +27,22 @@ export interface Ayah {
   surah: number;
   number: number; // in surah
   global: number;
-  arabic: string;
+  arabic: string; // Madinah (Uthmani) script
+  indopak: { text: string; end: string }; // IndoPak script; `end` is the numbered circle with its pause sign
+  // Where its lines begin in the 15-line and 13-line prints, see scripts/make-lines.mjs
+  lines15: string;
+  lines13: string;
   transliteration: string;
   english: string;
-  urdu: string;
+  urdu: string; // Kanzul Iman
+  jalandhry: string;
   bangla: string;
   juz: number;
   page: number;
   ruku: number;
   hizbQuarter: number;
   manzil: number;
+  rukuEnd: string; // "2.13" where the 2nd ruku of the surah, 13 ayat long, ends; else empty
   sajda: false | { recommended: boolean; obligatory: boolean };
 }
 
@@ -59,38 +69,72 @@ const sameName = (a: string, b: string) => {
   return n(a) === n(b);
 };
 
-const BISMILLAH =/^﻿?بِّ?سْمِ\s+ٱللَّهِ\s+ٱلرَّحْمَٰنِ\s+ٱلرَّحِيمِ\s*/;
+// The source prefixes ayah 1 of most surahs with the Bismillah, which the page shows as a heading.
+// Compare bare letters: the order of the vowel marks varies between sources.
+const bare = (t: string) => t.replace(/[^\u0621-\u064A\u0671]/g, '').replace(/\u0671/g, '\u0627');
+const BISMILLAH_LETTERS = '\u0628\u0633\u0645\u0627\u0644\u0644\u0647\u0627\u0644\u0631\u062D\u0645\u0646\u0627\u0644\u0631\u062D\u064A\u0645';
+function stripBismillah(text: string) {
+  const words = text.split(/\s+/);
+  return bare(words.slice(0, 4).join('')) === BISMILLAH_LETTERS ? words.slice(4).join(' ') : text;
+}
+
+const splitIndopak = (t: string) => {
+  const at = t.search(/\s*\uF693?\u06DF[^\u0621-\u064A\s]*$/);
+  return { text: t.slice(0, at), end: t.slice(at).trim() };
+};
+// As printed above each surah, in the same script as the verses.
+export const BISMILLAH = splitIndopak(INDOPAK[0][0]).text;
+
+// Paras begin where IndoPak prints begin them, which for seven of them is a few ayahs away from the
+// Madinah division (Para 20 opens with its name, "A'man Khalaq", 27:60).
+const paraOf = (s: number, a: number) => PARA_STARTS.findLastIndex(([ps, pa]) => s > ps || (s === ps && a >= pa)) + 1;
+
+// Rukus follow the signs in the IndoPak text (558 in all). In these three the sign gave way to another.
+const UNMARKED_RUKU = new Set(['3:171', '16:50', '25:60']);
 
 let cache: Surah[] | null = null;
 
 export function getSurahs(): Surah[] {
   if (cache) return cache;
   const ed = Object.fromEntries(
-    ['arabic', 'english', 'urdu', 'bangla', 'transliteration'].map((k) => [k, readJson(`editions/${k}.json`).surahs]),
+    ['arabic', 'english', 'urdu-kanzuliman', 'urdu-jalandhry', 'bangla', 'transliteration'].map((k) => [k, readJson(`editions/${k}.json`).surahs]),
   );
 
   const surahs: Surah[] = ed.arabic.map((s: any, i: number): Surah => {
     const number = s.number as number;
     const ayahs: Ayah[] = s.ayahs.map((a: any, j: number) => {
       let arabic: string = a.text.replace(/^﻿/, '');
-      if (number !== 1 && number !== 9 && j === 0) arabic = arabic.replace(BISMILLAH, '');
+      if (number !== 1 && number !== 9 && j === 0) arabic = stripBismillah(arabic);
       return {
         surah: number,
         number: a.numberInSurah,
         global: a.number,
         arabic,
+        indopak: splitIndopak(INDOPAK[i][j]),
+        lines15: LINES_15[i][j],
+        lines13: LINES_13[i][j],
         transliteration: ed.transliteration[i].ayahs[j].text,
         english: ed.english[i].ayahs[j].text,
-        urdu: ed.urdu[i].ayahs[j].text,
+        urdu: ed['urdu-kanzuliman'][i].ayahs[j].text,
+        jalandhry: ed['urdu-jalandhry'][i].ayahs[j].text,
         bangla: ed.bangla[i].ayahs[j].text,
-        juz: a.juz,
+        juz: paraOf(number, a.numberInSurah),
         page: a.page,
         ruku: a.ruku,
         hizbQuarter: a.hizbQuarter,
         manzil: a.manzil,
+        rukuEnd: '',
         sajda: a.sajda ? { recommended: a.sajda.recommended, obligatory: a.sajda.obligatory } : false,
       };
     });
+    let rukus = 0;
+    let since = 0;
+    for (const a of ayahs) {
+      since++;
+      if (!a.indopak.end.includes('\u06E0') && !UNMARKED_RUKU.has(`${number}:${a.number}`) && a.number < ayahs.length) continue;
+      a.rukuEnd = `${++rukus}.${since}`;
+      since = 0;
+    }
     const audio = Object.entries(readJson(`audio/${number}.json`)).map(([id, v]: [string, any]) => ({
       id,
       reciter: v.reciter,
@@ -102,11 +146,11 @@ export function getSurahs(): Surah[] {
       slug: names.slug,
       name: names.name,
       aliases: names.aliases,
-      arabicName: s.name.replace(/^سُورَةُ\s*/, ''),
+      arabicName: s.name.replace(/^سُورَةُ\s*/, '').replace(/ٱ/g, 'ا'),
       meaning: sameName(s.englishNameTranslation, s.englishName) ? null : s.englishNameTranslation,
       revelation: s.revelationType === 'Meccan' ? 'Makki' : 'Madani',
       ayahCount: ayahs.length,
-      rukuCount: new Set(ayahs.map((a) => a.ruku)).size,
+      rukuCount: rukus,
       juz: [...new Set(ayahs.map((a) => a.juz))],
       pages: [ayahs[0].page, ayahs[ayahs.length - 1].page],
       sajdaAyahs: ayahs.filter((a) => a.sajda).map((a) => a.number),
@@ -114,6 +158,7 @@ export function getSurahs(): Surah[] {
       audio,
     };
   });
+  if (surahs.reduce((n, s) => n + s.rukuCount, 0) !== 558) throw new Error('expected 558 rukus');
   cache = surahs;
   return surahs;
 }
@@ -145,6 +190,15 @@ export function getParas(): Para[] {
     };
   });
 }
+
+// ---- Manzils: the Quran in seven parts, for reading it in a week ----------
+
+export const getManzils = () =>
+  Array.from({ length: 7 }, (_, i) => {
+    const ayahs = getSurahs().flatMap((s) => s.ayahs).filter((a) => a.manzil === i + 1);
+    return { number: i + 1, ayahs, surahs: [...new Set(ayahs.map((a) => a.surah))] };
+  });
+export type Manzil = ReturnType<typeof getManzils>[number];
 
 // ---- Tafsir --------------------------------------------------------------
 
@@ -191,7 +245,8 @@ export function getTafsir(surah: number, ayah: number): TafsirEntry[] {
     if (group && (cmp(here, group.from) < 0 || cmp(here, group.to) > 0)) return [];
     return [{
       author: t.author,
-      html: md.parse(t.content, { async: false }) as string,
+      // "Ja`far", "`Ali": a letter (ayn) or an opening quote here, not markdown's sign for code.
+      html: md.parse(t.content.replaceAll('`', '‘'), { async: false }) as string,
       words: t.content.split(/\s+/).length,
       group,
       owned: !group || cmp(group.from, here) === 0,
@@ -223,6 +278,7 @@ export function isAyahIndexable(surah: number, ayah: number) {
 export const surahUrl = (s: Surah, lang: Lang = 'english') =>
   lang === 'english' ? `/surah/${s.slug}` : `/surah/${s.slug}/${lang}`;
 export const ayahUrl = (s: Surah, a: number) => `/surah/${s.slug}/ayat-${a}`;
+export const manzilUrl = (n: number) => `/manzil/${n}`;
 export const paraUrl = (n: number) => `/para/${n}`;
 export const ayahAudio = (s: number, a: number) =>
   `https://the-quran-project.github.io/Quran-Audio/Data/1/${s}_${a}.mp3`;
