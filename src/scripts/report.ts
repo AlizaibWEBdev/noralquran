@@ -1,8 +1,8 @@
 // "Report a mistake" on an ayah. With PUBLIC_REPORT_URL set (any form service that accepts a JSON POST,
-// such as Formspree) the report is sent from the page. Without it, a filled-in GitHub issue opens.
+// such as Formspree) the report is sent from the page. Without it, a filled-in email opens.
 import { toast } from './toast';
 
-const ISSUES = 'https://github.com/AlizaibWEBdev/noralquran/issues/new';
+const EMAIL = 'alizaib.web.dev@gmail.com';
 const root = document.documentElement;
 const dialog = document.getElementById('report') as HTMLDialogElement | null;
 
@@ -32,9 +32,10 @@ if (dialog) {
       view: pages ? `${root.classList.contains('lines-13') ? 13 : 15}-line pages` : root.classList.contains('script-madinah') ? 'Madinah script' : 'IndoPak script',
     };
     if (!endpoint) {
-      const body = Object.entries(report).filter(([, v]) => v).map(([k, v]) => `**${k}:** ${v}`).join('\n');
-      open(`${ISSUES}?${new URLSearchParams({ title: `Mistake in ${report.ayah}: ${report.mistake}`, body })}`, '_blank', 'noopener');
-      return dialog.close();
+      const body = Object.entries(report).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\r\n');
+      location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Mistake in ${report.ayah}: ${report.mistake}`)}&body=${encodeURIComponent(body)}`;
+      dialog.close();
+      return toast(`Send the email that opened, or write to ${EMAIL}`);
     }
     submit.disabled = true;
     try {

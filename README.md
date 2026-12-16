@@ -65,7 +65,7 @@ The site can be installed. `public/sw.js` keeps the last 300 pages a reader open
 
 ## Mistake reports
 
-Set `PUBLIC_REPORT_URL` to a form endpoint that accepts JSON (e.g. Formspree) to receive reports directly. Without it, the report button opens a prefilled GitHub issue, which needs a GitHub account.
+Set `PUBLIC_REPORT_URL` to a form endpoint that accepts JSON (e.g. Formspree) to receive reports directly. Without it, the report button opens a prefilled email to the address in `src/scripts/report.ts`.
 
 ## Design
 

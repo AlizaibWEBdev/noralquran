@@ -22,6 +22,6 @@ const kinds = ['Arabic text or signs', 'Page or line break', 'Translation', 'Taf
       <span class="mb-2 block font-semibold">Details <span class="font-normal text-muted">(optional)</span></span>
       <textarea name="note" rows="3" maxlength="1000" placeholder="Which word, and what it should be" class="w-full rounded-lg border border-line bg-bg p-3"></textarea>
     </label>
-    <button type="submit" class="btn btn-primary" data-endpoint={import.meta.env.PUBLIC_REPORT_URL}>{import.meta.env.PUBLIC_REPORT_URL ? 'Send report' : 'Continue on GitHub'}</button>
+    <button type="submit" class="btn btn-primary" data-endpoint={import.meta.env.PUBLIC_REPORT_URL}>{import.meta.env.PUBLIC_REPORT_URL ? 'Send report' : 'Send by email'}</button>
   </form>
 </dialog>
