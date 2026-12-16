@@ -7,9 +7,9 @@ import { toast } from './toast';
 
 const root = document.documentElement;
 
-type Flag = 'showTranslit' | 'hideTranslation' | 'mushaf' | 'tajweed' | 'allowSleep' | 'knowsFullScreen';
+type Flag = 'showTranslit' | 'hideTranslation' | 'tajweed' | 'allowSleep' | 'knowsFullScreen';
 type Size = 'size' | 'textSize';
-export type Prefs = { size?: number; textSize?: number; font?: string; layout?: string; reciter?: string; speed?: number; volume?: number; urdu?: string; tafsir?: string } & { [K in Flag]?: boolean };
+export type Prefs = { size?: number; pageSize?: number; textSize?: number; font?: string; layout?: string; reciter?: string; speed?: number; volume?: number; urdu?: string; tafsir?: string } & { [K in Flag]?: boolean };
 
 export const loadPrefs = (): Prefs => {
   try {
@@ -42,9 +42,9 @@ document.addEventListener('click', (e) => {
 });
 
 // ---- Apply ----
-const FLAG_CLASS: Partial<Record<Flag, string>> = { showTranslit: 'show-translit', hideTranslation: 'hide-translation', mushaf: 'mushaf', tajweed: 'tajweed' };
+const FLAG_CLASS: Partial<Record<Flag, string>> = { showTranslit: 'show-translit', hideTranslation: 'hide-translation', tajweed: 'tajweed' };
 // How the Arabic view is laid out: '' = 15-line pages, or one of these.
-const LAYOUT_CLASS: Record<string, string> = { '13': 'lines-13', flow: 'flow' };
+const LAYOUT_CLASS: Record<string, string> = { '13': 'lines-13', plain: 'flow' };
 const SIZE_VAR: Record<Size, string> = { size: '--arabic-size', textSize: '--text-size' };
 const osDark = matchMedia('(prefers-color-scheme: dark)');
 
@@ -89,8 +89,11 @@ function setFlag(flag: Flag, on: boolean) {
 }
 
 function setLayout(layout: string) {
-  keepPlace(() => Object.entries(LAYOUT_CLASS).forEach(([key, cls]) => root.classList.toggle(cls, key === layout)));
-  savePrefs({ layout });
+  keepPlace(() => {
+    root.classList.remove('resized');
+    Object.entries(LAYOUT_CLASS).forEach(([key, cls]) => root.classList.toggle(cls, key === layout));
+  });
+  savePrefs({ layout, pageSize: undefined });
   sync();
 }
 
@@ -98,12 +101,12 @@ function setLayout(layout: string) {
 function sync() {
   const p = loadPrefs();
   const radio = (name: string, value: string) => {
-    const el = document.querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`);
-    if (el) el.checked = true;
+    for (const el of document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)) el.checked = el.value === value;
   };
   radio('theme', savedTheme());
   radio('font', p.font ?? '');
-  radio('layout', p.layout ?? '');
+  // Nothing is picked at a size of the reader's own, so tapping 15 or 13 lines goes back to print.
+  radio('layout', p.pageSize ? 'own' : p.layout === 'flow' ? '' : p.layout ?? '');
   radio('urdu', p.urdu ?? '');
   for (const input of flagInputs) {
     const on = !!p[input.dataset.flag as Flag];
@@ -111,7 +114,8 @@ function sync() {
   }
   for (const input of ranges) {
     const key = input.dataset.range as Size;
-    const rem = parseFloat(getComputedStyle(root).getPropertyValue(SIZE_VAR[key]));
+    const line = key === 'size' && isPaged() && document.querySelector('.mushaf-line');
+    const rem = line ? parseFloat(getComputedStyle(line).fontSize) / 16 : parseFloat(getComputedStyle(root).getPropertyValue(SIZE_VAR[key]));
     input.value = String(rem);
     document.querySelector(`[data-out="${key}"]`)!.textContent = String(Math.round(rem * 16));
   }
@@ -154,17 +158,31 @@ for (const input of flagInputs) {
 }
 for (const v of views) {
   v.addEventListener('click', (e) => {
-    if (v.dataset.view === 'other') return savePrefs({ mushaf: false }); // the link opens that translation
+    const arabic = v.dataset.view === 'arabic';
+    // Base.astro reads this: the one page that opens in translation, so a reload or a link to it keeps the choice.
+    try {
+      if (arabic) sessionStorage.removeItem('nur_translation');
+      else sessionStorage.setItem('nur_translation', new URL((v as HTMLAnchorElement).href).pathname);
+    } catch {}
+    if (v.dataset.view === 'other') return; // the link opens that translation
     e.preventDefault();
-    setFlag('mushaf', v.dataset.view === 'arabic');
+    keepPlace(() => root.classList.toggle('mushaf', arabic));
+    sync();
   });
 }
 
 for (const input of ranges) {
   input.addEventListener('input', () => {
     const key = input.dataset.range as Size;
-    // Printed pages size themselves to the screen; asking for another size means letting lines flow.
-    if (key === 'size' && isPaged()) setLayout('flow');
+    // Printed pages fit their lines to the screen; at another size the lines run on inside the same frame.
+    if (key === 'size' && isPaged()) {
+      keepPlace(() => {
+        root.classList.add('resized');
+        root.style.setProperty('--page-size', `${input.value}rem`);
+      });
+      savePrefs({ pageSize: Number(input.value) });
+      return sync();
+    }
     keepPlace(() => root.style.setProperty(SIZE_VAR[key], `${input.value}rem`));
     savePrefs({ [key]: Number(input.value) });
     sync();
@@ -196,7 +214,7 @@ document.getElementById('settings-reset')!.addEventListener('click', () => {
     localStorage.removeItem('theme');
   } catch {}
   keepPlace(() => {
-    root.classList.remove(...Object.values(FLAG_CLASS), ...Object.values(LAYOUT_CLASS));
+    root.classList.remove('resized', ...Object.values(FLAG_CLASS), ...Object.values(LAYOUT_CLASS));
     Object.values(SIZE_VAR).forEach((v) => root.style.removeProperty(v));
     root.classList.toggle('mushaf', 'arabicFirst' in root.dataset);
   });

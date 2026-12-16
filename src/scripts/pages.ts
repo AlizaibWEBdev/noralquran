@@ -91,25 +91,31 @@ function buildSheet(pieces: Piece[]) {
   frame.append(lines);
   sheet.append(head, frame);
 
+  let text: HTMLElement | null = null; // the lines between two headings
   let line: HTMLElement | null = null;
   let lineNo = '';
+  const addLine = (node: HTMLElement) => {
+    if (!text) lines.append((text = make('div', 'mushaf-text')));
+    text.append(node, ' '); // the space parts the words when lines run on
+  };
   for (const { ayah, first, line: no, from, to } of pieces) {
     const key = ayah.dataset.ayah!;
     if (first && startsList(ayah) && listOf(ayah).dataset.surahName) {
       const opening = openingOf(listOf(ayah))!;
       lines.append(opening.querySelector('.surah-banner')!.cloneNode(true));
+      text = null;
       const bismillah = opening.querySelector('[data-bismillah]');
       if (bismillah) {
-        const heading = make('p', 'mushaf-line is-short', bismillah.textContent!);
+        const heading = make('p', 'mushaf-line is-short is-heading', bismillah.textContent!);
         heading.lang = 'ar';
-        lines.append(heading);
+        addLine(heading);
       }
       lineNo = '';
     }
     if (no !== lineNo) {
       line = make('p', 'mushaf-line');
       line.lang = 'ar';
-      lines.append(line);
+      addLine(line);
       lineNo = no;
     }
     const words = ayah.querySelector('.ar-text')!.textContent!.replaceAll('\u200D', '').split(' '); // without joiners from tajweed.ts
@@ -185,8 +191,9 @@ const OPENING = ['1', '2']; // the two facing pages that begin the Quran
 function fit() {
   const lines = [...host!.querySelectorAll<HTMLElement>('.mushaf-line')];
   if (!lines.length) return;
+  lines.forEach((l) => (l.style.fontSize = l.style.wordSpacing = ''));
+  if (root.classList.contains('resized')) return;
   lines.forEach((l) => {
-    l.style.fontSize = l.style.wordSpacing = '';
     l.classList.add('is-measured');
   });
   const sizes = lines.map((l) => [l.getBoundingClientRect().width, parseFloat(getComputedStyle(l).fontSize)]);

@@ -486,10 +486,23 @@ button, select, summary { cursor: pointer; }
   text-align: justify;
   text-align-last: justify;
 }
-.mushaf-line:last-child { border-bottom: 0; }
+.mushaf-text:last-child > .mushaf-line:last-child { border-bottom: 0; }
 [data-lines='13'] { --line-em: 14.3; }
 .mushaf-line.is-short { text-align-last: center; }
 .mushaf-line.is-measured { width: max-content; padding: 0; }
+/* A letter size of the reader's own: the lines run on inside the same frame, still ruled. */
+.resized .mushaf-text {
+  --row: calc(var(--page-size) * 2);
+  position: relative;
+  padding-inline: 0.6rem;
+  background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--rule) calc(var(--row) - 1px) var(--row));
+  direction: rtl;
+  text-align: justify;
+  font: var(--page-size) / var(--row) 'IndoPak';
+}
+.resized .mushaf-line { display: inline; position: static; padding: 0; border: 0; font-size: var(--page-size); line-height: var(--row); white-space: normal; text-align-last: auto; }
+.resized .mushaf-line.is-heading { display: block; font-size: min(var(--page-size), 10.5cqw); text-align-last: center; white-space: nowrap; }
+.resized .beside { display: inline-flex; top: auto; translate: 0 0; }
 .mushaf-ayah { cursor: pointer; border-radius: 0.3em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .mushaf-ayah.is-saved { background: var(--saved); }
 .mushaf-ayah:is(.is-playing, .is-selected) { background: var(--soft); }

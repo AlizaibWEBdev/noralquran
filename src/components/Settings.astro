@@ -11,7 +11,7 @@ const faces = [
   ['naskh', 'Naskh', "'Noto Naskh Arabic'", 'ٱلرَّحْمَٰنِ'],
 ];
 // How the Arabic view is laid out: two printed IndoPak editions, or lines that fit the screen.
-const layouts = [['', '15 lines'], ['13', '13 lines'], ['flow', 'No pages']];
+const layouts = [['', '15 lines'], ['13', '13 lines'], ['plain', 'No pages']];
 // Keys match scripts/tajweed.ts
 const rules = [['g', 'Ghunnah'], ['i', 'Idgham'], ['k', 'Ikhfa'], ['b', 'Iqlab'], ['q', 'Qalqalah'], ['m', 'Madd']];
 ---
@@ -21,14 +21,14 @@ const rules = [['g', 'Ghunnah'], ['i', 'Idgham'], ['k', 'Ikhfa'], ['b', 'Iqlab']
     <h2 id="settings-h" class="text-lg font-bold">Reading settings</h2>
     <button type="button" data-close class="icon-btn" aria-label="Close settings"><Icon name="close" /></button>
   </div>
-  <div class="grid gap-6 p-5">
+  <div class="grid grid-cols-[minmax(0,1fr)] gap-6 p-5 [&_fieldset]:min-w-0">
     <fieldset>
       <legend class="mb-2 font-semibold">Background</legend>
       <div class="seg">{themes.map(([v, l]) => <label><input type="radio" name="theme" value={v} />{l}</label>)}</div>
     </fieldset>
     <label class="block">
       <span class="mb-1 flex justify-between font-semibold">Arabic size <output data-out="size" class="font-normal text-muted"></output></span>
-      <input type="range" min="1.4" max="4.4" step="0.05" data-range="size" class="h-8 w-full" />
+      <input type="range" min="1.1" max="4.4" step="0.05" data-range="size" class="h-8 w-full" />
     </label>
     <label class="block">
       <span class="mb-1 flex justify-between font-semibold">Translation size <output data-out="textSize" class="font-normal text-muted"></output></span>
@@ -36,7 +36,7 @@ const rules = [['g', 'Ghunnah'], ['i', 'Idgham'], ['k', 'Ikhfa'], ['b', 'Iqlab']
     </label>
     <fieldset>
       <legend class="mb-2 font-semibold">Arabic style</legend>
-      <div class="seg">
+      <div class="seg grid! grid-cols-2 sm:grid-cols-4">
         {faces.map(([v, l, f, sample]) => (
           <label class="flex-col py-2"><input type="radio" name="font" value={v} /><span class="text-2xl leading-loose" lang="ar" dir="rtl" style={`font-family:${f}`}>{sample}</span>{l}</label>
         ))}
@@ -46,7 +46,7 @@ const rules = [['g', 'Ghunnah'], ['i', 'Idgham'], ['k', 'Ikhfa'], ['b', 'Iqlab']
     <fieldset>
       <legend class="mb-2 font-semibold">Quran page</legend>
       <div class="seg">{layouts.map(([v, l]) => <label><input type="radio" name="layout" value={v} />{l}</label>)}</div>
-      <p class="mt-2 text-sm text-muted">Arabic view breaks every page and line where a printed IndoPak Quran does. 13 lines has larger letters.</p>
+      <p class="mt-2 text-sm text-muted">Arabic view breaks every page and line where a printed IndoPak Quran does. 13 lines has larger letters. Changing the Arabic size keeps the page but moves the line breaks; choose 15 or 13 lines to go back to print.</p>
     </fieldset>
     <div class="grid gap-1">
       <label class="flex min-h-11 items-center justify-between gap-4 font-semibold">Tajweed colours <input type="checkbox" class="switch" data-flag="tajweed" /></label>

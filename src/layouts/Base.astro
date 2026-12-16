@@ -137,12 +137,14 @@ const popular = [36, 67, 55, 56, 18, 73, 1, 2, 62, 48].map((n) => getSurahs()[n 
         if (p.font) c.add('script-madinah', 'quran-' + p.font);
         if (p.showTranslit) c.add('show-translit');
         if (p.hideTranslation) c.add('hide-translation');
-        // Surahs and paras open as Quran pages until the reader picks a translation.
+        // Surahs and paras always open in Arabic. A translation shows only on the page it was picked for.
         if (/^\/(surah\/[^/]+|(para|manzil)\/\d+)\/?$/.test(location.pathname)) r.dataset.arabicFirst = '';
-        if ((p.mushaf ?? 'arabicFirst' in r.dataset) || location.pathname.startsWith('/manzil/')) c.add('mushaf'); // manzils have no translation
-        if (p.layout) c.add(p.layout === '13' ? 'lines-13' : 'flow');
+        if ('arabicFirst' in r.dataset && sessionStorage.getItem('nur_translation') !== location.pathname) c.add('mushaf');
+        if (p.layout === '13') c.add('lines-13');
+        if (p.layout === 'plain') c.add('flow');
+        if (p.pageSize) { c.add('resized'); r.style.setProperty('--page-size', p.pageSize + 'rem'); }
         // Hide the list until scripts/pages.ts has laid out the pages, so it does not flash.
-        if (c.contains('mushaf') && !p.font && p.layout !== 'flow') c.add('paged');
+        if (c.contains('mushaf') && !p.font && p.layout !== 'plain') c.add('paged');
         if (p.tajweed) c.add('tajweed');
         if (p.urdu) c.add('urdu-loading'); // until scripts/urdu.ts has the chosen translation
       } catch (e) {}
