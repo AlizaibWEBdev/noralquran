@@ -7,7 +7,7 @@ import { toast } from './toast';
 
 const root = document.documentElement;
 
-type Flag = 'showTranslit' | 'hideTranslation' | 'tajweed' | 'allowSleep' | 'knowsFullScreen';
+type Flag = 'showTranslit' | 'hideTranslation' | 'tajweed' | 'allowSleep' | 'knowsFullScreen' | 'knowsGlass';
 type Size = 'size' | 'textSize';
 export type Prefs = { size?: number; pageSize?: number; textSize?: number; font?: string; layout?: string; reciter?: string; speed?: number; volume?: number; urdu?: string; tafsir?: string } & { [K in Flag]?: boolean };
 

@@ -57,7 +57,7 @@ Urdu pages carry Kanzul Iman. Readers can switch to Jalandhry in the settings; t
 
 ## Reading controls
 
-Tapping an ayah opens a sheet with its options and tafsir (`src/scripts/ayah-sheet.ts` reads the tafsir from the ayah's own page). Tapping beside the text, the bar button or the F key hides every bar (`full-screen.ts`). The screen stays on while reading or listening (`awake.ts`).
+Tapping an ayah opens a sheet with its options and tafsir (`src/scripts/ayah-sheet.ts` reads the tafsir from the ayah's own page). Tapping beside the text, the bar button or the F key hides every bar (`full-screen.ts`). On phones, holding a finger on the Arabic page shows a round glass that enlarges the words under it (`glass.ts`). The screen stays on while reading or listening (`awake.ts`).
 
 ## App and offline reading
 

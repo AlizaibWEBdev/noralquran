@@ -508,6 +508,35 @@ button, select, summary { cursor: pointer; }
 .mushaf-ayah:is(.is-playing, .is-selected) { background: var(--soft); }
 .mushaf-ayah.is-target { animation: target 2.2s ease-out; }
 .mushaf-ayah, .mushaf-page { scroll-margin-top: 6rem; }
+/* Reading glass on phones (scripts/glass.ts) */
+@media (pointer: coarse) {
+  .mushaf :is(#mushaf-pages, .ayah-list) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
+#glass {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 60;
+  width: min(74vw, 19rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 5px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  background: var(--page);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 14px 36px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+.dark #glass { border-color: rgb(255 255 255 / 0.4); }
+#glass > div { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+#glass .mushaf-page { box-shadow: none; }
+/* Light on the rim, and a soft shine at the top */
+#glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 60% 26% at 50% 4%, rgb(255 255 255 / 0.28), transparent);
+  box-shadow: inset 0 0 14px rgb(0 0 0 / 0.28), inset 0 2px 6px rgb(255 255 255 / 0.5);
+}
 /* Beside the line: rukus (number above, ayat below), quarters of the para, sajdahs */
 .beside {
   position: absolute;
@@ -526,6 +555,16 @@ button, select, summary { cursor: pointer; }
 .ruku i { font-style: normal; }
 .ruku .arabic-name { font-size: clamp(1.3rem, 4.6cqw, 2.2rem); line-height: 0.95 !important; }
 .note { writing-mode: vertical-rl; font-size: clamp(0.85rem, 3cqw, 1.4rem); line-height: 1 !important; }
+/* Phones: the page runs edge to edge with equal thin sides, and the marks shrink to fit them. */
+@media (max-width: 639px) {
+  .paged #mushaf-pages { margin-inline: -1rem; }
+  .mushaf-page { --bead: 4px; --side: 0.7rem; padding: 0.4rem var(--side) 0.6rem; border-radius: 0; }
+  .beside { gap: 1px; width: var(--side); }
+  .ruku { font-size: 0.5rem; }
+  .mushaf-line { padding: 0 0.32em 0 0.42em; }
+  .ruku .arabic-name { font-size: 0.75rem; }
+  .note { font-size: 0.62rem; }
+}
 /* Title of a surah: its ayat, name and rukus in gold frames on a green panel */
 .opening { container-type: inline-size; }
 .opening > .surah-banner { margin-top: 1rem; border: 2px solid var(--leaf); border-radius: 6px; }
