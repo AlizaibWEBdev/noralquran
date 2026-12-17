@@ -15,12 +15,13 @@ const readJson = (file: string) => JSON.parse(readFileSync(path.join(DATA, file)
 export const SITE = 'https://nural-quran.com';
 export const SITE_NAME = 'Nur al-Quran';
 
-export type Lang = 'english' | 'urdu' | 'bangla';
+export type Lang = 'english' | 'urdu' | 'bangla' | 'hindi';
 
 export const TRANSLATIONS: Record<Lang, { label: string; native: string; translator: string; code: string; dir: 'ltr' | 'rtl' }> = {
   english: { label: 'English', native: 'English', translator: 'Saheeh International', code: 'en', dir: 'ltr' },
   urdu: { label: 'Urdu', native: 'اردو', translator: 'Imam Ahmed Raza Khan (Kanzul Iman)', code: 'ur', dir: 'rtl' },
   bangla: { label: 'Bangla', native: 'বাংলা', translator: 'Muhiuddin Khan', code: 'bn', dir: 'ltr' },
+  hindi: { label: 'Hindi', native: 'हिंदी', translator: 'Muhammad Farooq Khan and Muhammad Ahmed', code: 'hi', dir: 'ltr' },
 };
 
 export interface Ayah {
@@ -37,6 +38,7 @@ export interface Ayah {
   urdu: string; // Kanzul Iman
   jalandhry: string;
   bangla: string;
+  hindi: string;
   juz: number;
   page: number;
   ruku: number;
@@ -97,7 +99,7 @@ let cache: Surah[] | null = null;
 export function getSurahs(): Surah[] {
   if (cache) return cache;
   const ed = Object.fromEntries(
-    ['arabic', 'english', 'urdu-kanzuliman', 'urdu-jalandhry', 'bangla', 'transliteration'].map((k) => [k, readJson(`editions/${k}.json`).surahs]),
+    ['arabic', 'english', 'urdu-kanzuliman', 'urdu-jalandhry', 'bangla', 'hindi', 'transliteration'].map((k) => [k, readJson(`editions/${k}.json`).surahs]),
   );
 
   const surahs: Surah[] = ed.arabic.map((s: any, i: number): Surah => {
@@ -118,6 +120,7 @@ export function getSurahs(): Surah[] {
         urdu: ed['urdu-kanzuliman'][i].ayahs[j].text,
         jalandhry: ed['urdu-jalandhry'][i].ayahs[j].text,
         bangla: ed.bangla[i].ayahs[j].text,
+        hindi: ed.hindi[i].ayahs[j].text,
         juz: paraOf(number, a.numberInSurah),
         page: a.page,
         ruku: a.ruku,
@@ -277,6 +280,28 @@ export function isAyahIndexable(surah: number, ayah: number) {
 
 export const surahUrl = (s: Surah, lang: Lang = 'english') =>
   lang === 'english' ? `/surah/${s.slug}` : `/surah/${s.slug}/${lang}`;
+export const rukuUrl = (s: Surah, n: number) => `/surah/${s.slug}/ruku-${n}`;
+export const translitUrl = (s: Surah) => `/surah/${s.slug}/transliteration`;
+
+// The ayahs of each ruku of a surah, in order.
+export function getRukus(s: Surah): Ayah[][] {
+  const rukus: Ayah[][] = [[]];
+  for (const a of s.ayahs) {
+    rukus.at(-1)!.push(a);
+    if (a.rukuEnd && a.number < s.ayahCount) rukus.push([]);
+  }
+  return rukus;
+}
+
+// "2:155-157 3:200" -> the surahs and ayahs meant
+export const passagesOf = (refs: string) =>
+  refs.split(' ').map((ref) => {
+    const [surah, from, to = from] = ref.split(/[:-]/).map(Number);
+    const s = getSurah(surah);
+    if (!s || !(from >= 1 && to >= from && to <= s.ayahCount)) throw new Error(`no such verses: ${ref}`);
+    return { s, ayahs: s.ayahs.slice(from - 1, to) };
+  });
+
 export const ayahUrl = (s: Surah, a: number) => `/surah/${s.slug}/ayat-${a}`;
 export const manzilUrl = (n: number) => `/manzil/${n}`;
 export const paraUrl = (n: number) => `/para/${n}`;

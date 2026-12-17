@@ -29,7 +29,7 @@
   --color-btn-text: var(--btn-text);
   --color-gold: var(--gold);
   --font-sans: 'Figtree', system-ui, sans-serif;
-  --font-read: 'Source Serif 4', Georgia, 'Noto Sans Bengali', serif;
+  --font-read: 'Source Serif 4', Georgia, 'Noto Sans Bengali', 'Noto Sans Devanagari', serif;
 }
 
 :root {
@@ -199,6 +199,7 @@ button, select, summary { cursor: pointer; }
     font-size: calc(var(--text-size) * 1.12);
     line-height: 2.35;
   }
+  .translation.hindi { font-family: 'Noto Sans Devanagari', sans-serif; line-height: 1.85; }
   .translation.bangla { font-family: 'Noto Sans Bengali', sans-serif; line-height: 1.85; }
   .translit {
     @apply text-muted;
@@ -255,6 +256,7 @@ button, select, summary { cursor: pointer; }
   /* Segmented choices built on native radios or links */
   .seg { @apply flex rounded-lg border border-line bg-bg p-1; }
   .seg > * { @apply relative flex min-h-10 flex-1 items-center justify-center rounded-md px-3 text-center text-sm font-semibold text-muted; }
+  .seg > [data-view] { @apply px-1 sm:px-3; }
   .seg > :is(a, button):hover { @apply text-accent; }
   .seg > label:has(:checked),
   .mushaf .seg > [data-view='arabic'],
@@ -441,9 +443,12 @@ button, select, summary { cursor: pointer; }
 .ayah-list .translit,
 .hide-translation .ayah-list .translation,
 .hide-translation .ayah-list .tr-label { display: none; }
-.show-translit .ayah-list .translit { display: block; }
+.show-translit .ayah-list .translit,
+.ayah-list.with-translit .translit { display: block; }
 
 /* ---- Arabic view as printed pages (scripts/pages.ts) ---- */
+/* Plain text under the Arabic pages; the list view already shows the translation. */
+:root:not(.mushaf) .text-english { display: none; }
 #mushaf-pages { display: none; }
 .paged #mushaf-pages { display: grid; gap: 1rem; margin: 0.75rem -0.75rem 0; }
 .paged #mushaf-pages:empty { min-height: 100vh; }

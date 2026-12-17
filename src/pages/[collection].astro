@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import AyahBlock from '../components/AyahBlock.astro';
-import Opening from '../components/Opening.astro';
+import Passages from '../components/Passages.astro';
+import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
 import MushafPages from '../components/MushafPages.astro';
 import Pager from '../components/Pager.astro';
 import ReaderBar from '../components/ReaderBar.astro';
 import ViewSwitch from '../components/ViewSwitch.astro';
-import { SITE, getSurah, getTafsir, popularName, surahUrl, ayahUrl } from '../lib/quran';
+import { SITE, getSurah, getTafsir, popularName, surahUrl, ayahUrl, type Lang } from '../lib/quran';
 import { COLLECTIONS, type Collection } from '../lib/collections';
 
 export function getStaticPaths() {
@@ -26,6 +26,8 @@ const passages = c.passages.map((p) => {
 });
 const totalAyahs = passages.reduce((n, p) => n + p.ayahs.length, 0);
 
+// Short passages have room for every translation.
+const langs: Lang[] = totalAyahs <= 3 ? ['english', 'urdu', 'bangla', 'hindi'] : ['english', 'urdu'];
 // Single-verse pages (Ayatul Kursi) are the canonical home of that verse, so they carry its tafsir too.
 const tafsir = totalAyahs <= 2 ? passages.flatMap((p) => p.ayahs.map((a) => ({ a, s: p.s, entries: getTafsir(a.surah, a.number).filter((t) => t.owned) }))) : [];
 
@@ -46,24 +48,10 @@ const jsonLd = [
   <ReaderBar title={c.short} rest={` – ${c.h1}`} />
   <div>
     <div class="wrap">
-      <ViewSwitch items={[{ label: 'With translation', href: path, current: true }]} />
-      <MushafPages surahs={passages.map((p) => p.s)} />
-      {passages.map(({ s, ayahs }) => (
-        <section class="passage mt-4">
-          <h2 class="h2">
-            <a href={surahUrl(s)} class="hover:text-accent">Surah {popularName(s)}</a>
-            <span class="ml-1 text-base font-normal text-muted">
-              {ayahs.length === s.ayahCount ? `${s.ayahCount} ayat` : ayahs.length === 1 ? `ayah ${ayahs[0].number}` : `ayat ${ayahs[0].number}–${ayahs[ayahs.length - 1].number}`}
-            </span>
-          </h2>
-          {ayahs[0].number === 1 && <Opening surah={s} />}
-          <div class="ayah-list mt-2" data-surah-name={ayahs[0].number === 1 ? s.arabicName : undefined}>
-            {ayahs.map((a) => <AyahBlock ayah={a} surah={s} langs={['english', 'urdu']} manySurahs />)}
-          </div>
-        </section>
-      ))}
-
-      <Pager />
+      {!c.list && <ViewSwitch items={[{ label: 'With translation', href: path, current: true }]} />}
+      {!c.list && <MushafPages surahs={passages.map((p) => p.s)} />}
+      <Passages passages={passages} langs={langs} />
+      {!c.list && <Pager />}
 
       {tafsir.map(({ a, s, entries }) => entries.length > 0 && (
         <section class="mt-14">
@@ -74,7 +62,7 @@ const jsonLd = [
               <div class="prose-tafsir mt-3" set:html={t.html} />
             </article>
           ))}
-          <p class="mt-4"><a href={ayahUrl(s, a.number)} class="link">Bangla translation and verse details for {a.surah}:{a.number}</a></p>
+          <p class="mt-4"><a href={ayahUrl(s, a.number)} class="link">More about this verse, for {a.surah}:{a.number}</a></p>
         </section>
       ))}
 
@@ -83,6 +71,7 @@ const jsonLd = [
         {c.intro.map((p) => <p class="max-w-prose leading-relaxed">{p}</p>)}
         <button type="button" onclick="window.print()" class="btn"><Icon name="print" />Print or save PDF</button>
       </section>
+      {c.faq && <Faq title={`${c.short}: common questions`} items={c.faq} />}
 
       <nav class="no-print mt-14" aria-label="More collections">
         <h2 class="h2 mb-4">More to read</h2>

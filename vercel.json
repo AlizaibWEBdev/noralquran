@@ -16,22 +16,22 @@
   ],
   "redirects": [
     {
-      "source": "/surah/:old(1|al-fatiha|fatihah|al-fatihah|alhamd)",
+      "source": "/surah/:old(1|al-fatiha|fatihah|al-fatihah|alhamd|fateha)",
       "destination": "/surah/fatiha",
       "permanent": true
     },
     {
-      "source": "/surah/:old(1|al-fatiha|fatihah|al-fatihah|alhamd)/:rest+",
+      "source": "/surah/:old(1|al-fatiha|fatihah|al-fatihah|alhamd|fateha)/:rest+",
       "destination": "/surah/fatiha/:rest+",
       "permanent": true
     },
     {
-      "source": "/surah/:old(2|al-baqarah|baqara|baqra)",
+      "source": "/surah/:old(2|al-baqarah|baqara|baqra|bakara|baqrah)",
       "destination": "/surah/baqarah",
       "permanent": true
     },
     {
-      "source": "/surah/:old(2|al-baqarah|baqara|baqra)/:rest+",
+      "source": "/surah/:old(2|al-baqarah|baqara|baqra|bakara|baqrah)/:rest+",
       "destination": "/surah/baqarah/:rest+",
       "permanent": true
     },
@@ -876,12 +876,12 @@
       "permanent": true
     },
     {
-      "source": "/surah/:old(87|al-ala)",
+      "source": "/surah/:old(87|al-ala|aala|alaa)",
       "destination": "/surah/ala",
       "permanent": true
     },
     {
-      "source": "/surah/:old(87|al-ala)/:rest+",
+      "source": "/surah/:old(87|al-ala|aala|alaa)/:rest+",
       "destination": "/surah/ala/:rest+",
       "permanent": true
     },
@@ -936,32 +936,32 @@
       "permanent": true
     },
     {
-      "source": "/surah/:old(93|ad-duha|zuha)",
+      "source": "/surah/:old(93|ad-duha|zuha|dhuha|ad-dhuha)",
       "destination": "/surah/duha",
       "permanent": true
     },
     {
-      "source": "/surah/:old(93|ad-duha|zuha)/:rest+",
+      "source": "/surah/:old(93|ad-duha|zuha|dhuha|ad-dhuha)/:rest+",
       "destination": "/surah/duha/:rest+",
       "permanent": true
     },
     {
-      "source": "/surah/:old(94|ash-sharh|sharh|alam-nashrah)",
+      "source": "/surah/:old(94|ash-sharh|sharh|alam-nashrah|al-inshirah)",
       "destination": "/surah/inshirah",
       "permanent": true
     },
     {
-      "source": "/surah/:old(94|ash-sharh|sharh|alam-nashrah)/:rest+",
+      "source": "/surah/:old(94|ash-sharh|sharh|alam-nashrah|al-inshirah)/:rest+",
       "destination": "/surah/inshirah/:rest+",
       "permanent": true
     },
     {
-      "source": "/surah/:old(95|at-tin|teen)",
+      "source": "/surah/:old(95|at-tin|teen|at-teen)",
       "destination": "/surah/tin",
       "permanent": true
     },
     {
-      "source": "/surah/:old(95|at-tin|teen)/:rest+",
+      "source": "/surah/:old(95|at-tin|teen|at-teen)/:rest+",
       "destination": "/surah/tin/:rest+",
       "permanent": true
     },
@@ -976,12 +976,12 @@
       "permanent": true
     },
     {
-      "source": "/surah/:old(97|al-qadr)",
+      "source": "/surah/:old(97|al-qadr|lailatul-qadr)",
       "destination": "/surah/qadr",
       "permanent": true
     },
     {
-      "source": "/surah/:old(97|al-qadr)/:rest+",
+      "source": "/surah/:old(97|al-qadr|lailatul-qadr)/:rest+",
       "destination": "/surah/qadr/:rest+",
       "permanent": true
     },
@@ -1026,12 +1026,12 @@
       "permanent": true
     },
     {
-      "source": "/surah/:old(102|at-takathur)",
+      "source": "/surah/:old(102|at-takathur|takasur)",
       "destination": "/surah/takathur",
       "permanent": true
     },
     {
-      "source": "/surah/:old(102|at-takathur)/:rest+",
+      "source": "/surah/:old(102|at-takathur|takasur)/:rest+",
       "destination": "/surah/takathur/:rest+",
       "permanent": true
     },
@@ -1066,22 +1066,22 @@
       "permanent": true
     },
     {
-      "source": "/surah/:old(106|quraysh)",
+      "source": "/surah/:old(106|quraysh|al-quraish)",
       "destination": "/surah/quraish",
       "permanent": true
     },
     {
-      "source": "/surah/:old(106|quraysh)/:rest+",
+      "source": "/surah/:old(106|quraysh|al-quraish)/:rest+",
       "destination": "/surah/quraish/:rest+",
       "permanent": true
     },
     {
-      "source": "/surah/:old(107|al-maun)",
+      "source": "/surah/:old(107|al-maun|maoon)",
       "destination": "/surah/maun",
       "permanent": true
     },
     {
-      "source": "/surah/:old(107|al-maun)/:rest+",
+      "source": "/surah/:old(107|al-maun|maoon)/:rest+",
       "destination": "/surah/maun/:rest+",
       "permanent": true
     },
@@ -1106,22 +1106,22 @@
       "permanent": true
     },
     {
-      "source": "/surah/:old(110|an-nasr)",
+      "source": "/surah/:old(110|an-nasr|nasar)",
       "destination": "/surah/nasr",
       "permanent": true
     },
     {
-      "source": "/surah/:old(110|an-nasr)/:rest+",
+      "source": "/surah/:old(110|an-nasr|nasar)/:rest+",
       "destination": "/surah/nasr/:rest+",
       "permanent": true
     },
     {
-      "source": "/surah/:old(111|al-masad|masad|tabbat)",
+      "source": "/surah/:old(111|al-masad|masad|tabbat|al-lahab|abu-lahab)",
       "destination": "/surah/lahab",
       "permanent": true
     },
     {
-      "source": "/surah/:old(111|al-masad|masad|tabbat)/:rest+",
+      "source": "/surah/:old(111|al-masad|masad|tabbat|al-lahab|abu-lahab)/:rest+",
       "destination": "/surah/lahab/:rest+",
       "permanent": true
     },
@@ -1136,12 +1136,12 @@
       "permanent": true
     },
     {
-      "source": "/surah/:old(113|al-falaq)",
+      "source": "/surah/:old(113|al-falaq|falak)",
       "destination": "/surah/falaq",
       "permanent": true
     },
     {
-      "source": "/surah/:old(113|al-falaq)/:rest+",
+      "source": "/surah/:old(113|al-falaq|falak)/:rest+",
       "destination": "/surah/falaq/:rest+",
       "permanent": true
     },

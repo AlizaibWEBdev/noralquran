@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { PROPHETS, prophetUrl, prophetVerses } from '../../lib/prophets';
+const rows = PROPHETS.map((p) => ({ p, ...prophetVerses(p) }));
+const top = [...rows].sort((a, b) => b.count - a.count).slice(0, 3);
+const faq = [
+  { q: 'How many prophets are named in the Quran?', a: '25 prophets are named in the Quran. It also says that Allah sent messengers whose stories are not told in it (40:78).' },
+  { q: 'Which prophet is mentioned most in the Quran?', a: `${top[0].p.name}, whose name occurs ${top[0].count} times, followed by ${top[1].p.name} (${top[1].count}) and ${top[2].p.name} (${top[2].count}).` },
+];
+---
+<Base
+  title="25 Prophets Named in the Quran – List with All Verses"
+  description="The 25 prophets named in the Quran, from Adam to Muhammad ﷺ: how many times each is mentioned and every verse that names him, with Urdu and English translation."
+  path="/prophets-in-quran"
+  crumbs={[{ name: 'Prophets in the Quran', url: '/prophets-in-quran' }]}
+>
+  <div class="wrap-wide">
+    <h1 class="pt-5 pb-4 text-xl font-bold tracking-tight sm:text-2xl">The 25 prophets named in the Quran</h1>
+    <ol class="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+      {rows.map(({ p, count, ayahs }) => (
+        <li><a href={prophetUrl(p)} class="card block h-full p-4 hover:border-accent">
+          <span class="flex justify-between gap-3 font-bold"><span>{p.name}{p.english && p.english !== p.name && <span class="font-normal text-muted"> ({p.english})</span>}</span><span lang="ur" dir="rtl">{p.urdu}</span></span>
+          <span class="mt-1 block text-sm text-muted">Named {count} times in {ayahs.length} ayat</span>
+        </a></li>
+      ))}
+    </ol>
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>

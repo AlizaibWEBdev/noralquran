@@ -1,0 +1,62 @@
+---
+// A surah in English letters ("roman English") under the Arabic, with the meaning.
+import Base from '../../../layouts/Base.astro';
+import AyahBlock from '../../../components/AyahBlock.astro';
+import Faq from '../../../components/Faq.astro';
+import MushafPages from '../../../components/MushafPages.astro';
+import Opening from '../../../components/Opening.astro';
+import Pager from '../../../components/Pager.astro';
+import PrevNext from '../../../components/PrevNext.astro';
+import ReaderBar from '../../../components/ReaderBar.astro';
+import ViewSwitch from '../../../components/ViewSwitch.astro';
+import { SITE, fitTitle, getSurah, getSurahs, surahTitle, surahUrl, translitUrl, truncate } from '../../../lib/quran';
+
+export function getStaticPaths() {
+  return getSurahs().map((surah) => ({ params: { slug: surah.slug }, props: { surah } }));
+}
+
+const { surah: s } = Astro.props;
+const t = surahTitle(s);
+const path = translitUrl(s);
+const near = (n: number) => ({ href: translitUrl(getSurah(n)), title: surahTitle(getSurah(n)) });
+const faq = [
+  { q: `How does ${t} begin in English letters?`, a: `"${truncate(s.ayahs[0].transliteration, 160)}" (ayah 1).` },
+  { q: `Is reading ${t} in transliteration the same as reading Arabic?`, a: 'No. English letters cannot show every Arabic sound, such as ح and ه or ص and س. Use the transliteration as a help while you listen, and learn the Arabic letters from a teacher when you can.' },
+];
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: `${t} transliteration`,
+  inLanguage: ['ar-Latn', 'ar', 'en'],
+  url: SITE + path,
+  isPartOf: { '@type': 'Chapter', name: t, url: SITE + surahUrl(s) },
+}];
+---
+<Base
+  title={fitTitle(`${t} Transliteration`, ['Read in Roman English with Audio', 'Read in Roman English', 'Roman English'])}
+  description={`Read ${t} in English letters (roman English) under the Arabic, with the meaning and audio for all ${s.ayahCount} ayat. Begins: "${truncate(s.ayahs[0].transliteration, 70)}"`}
+  path={path}
+  crumbs={[{ name: t, url: surahUrl(s) }, { name: 'Transliteration', url: path }]}
+  jsonLd={jsonLd}
+  reader
+  ogType="article"
+>
+  <ReaderBar title={t} rest=" transliteration in English letters" />
+  <div class="wrap">
+    <ViewSwitch items={[{ label: 'Transliteration', href: path, current: true }, { label: 'English only', href: surahUrl(s), current: false }]} />
+    <MushafPages surahs={[s]} />
+    <div>
+      <Opening surah={s} />
+      <div class="ayah-list with-translit mt-2" data-surah-name={s.arabicName}>
+        {s.ayahs.map((a) => <AyahBlock ayah={a} surah={s} langs={['english']} />)}
+      </div>
+    </div>
+    <Pager />
+    <PrevNext
+      label="Surah navigation"
+      prev={s.number > 1 ? { ...near(s.number - 1), label: 'Previous' } : null}
+      next={s.number < 114 ? { ...near(s.number + 1), label: 'Next' } : null}
+    />
+    <Faq title={`${t} transliteration: common questions`} items={faq} />
+  </div>
+</Base>

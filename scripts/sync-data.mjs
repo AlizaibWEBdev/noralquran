@@ -15,6 +15,7 @@ const EDITIONS = {
   'urdu-kanzuliman': 'ur.kanzuliman',
   'urdu-jalandhry': 'ur.jalandhry',
   bangla: 'bn.bengali',
+  hindi: 'hi.farooq',
   transliteration: 'en.transliteration',
 };
 
@@ -27,6 +28,9 @@ const cleanKanzulIman = (text) =>
     .replace(/\s*\([\u064F\u0656]?\s*[۰-۹]+\s*\)/gu, '')
     .replace(/،\s*[۰-۹]+\)\s*$/u, '،')
     .trim();
+
+// One letter is garbled in the Hindi source (26:216).
+const cleanHindi = (text) => text.replace('मं1', 'मैं');
 
 const exists = (p) => access(p).then(() => true, () => false);
 
@@ -71,7 +75,9 @@ for (const [name, edition] of Object.entries(EDITIONS)) {
     surahs:
       edition === 'ur.kanzuliman'
         ? d.data.surahs.map((s) => ({ ...s, ayahs: s.ayahs.map((a) => ({ ...a, text: cleanKanzulIman(a.text) })) }))
-        : d.data.surahs,
+        : edition === 'hi.farooq'
+          ? d.data.surahs.map((s) => ({ ...s, ayahs: s.ayahs.map((a) => ({ ...a, text: cleanHindi(a.text) })) }))
+          : d.data.surahs,
   }));
 }
 

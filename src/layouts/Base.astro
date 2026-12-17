@@ -3,6 +3,7 @@ import '../styles/global.css';
 import indopakFont from '../fonts/indopak.woff2?url';
 import urduFontFile from '../fonts/noto-nastaliq-urdu.woff2?url';
 import { SITE, SITE_NAME, getSurahs, surahUrl, popularName } from '../lib/quran';
+import { NATIVE_LANGS, hubLabel, hubUrl } from '../lib/native';
 import { COLLECTIONS } from '../lib/collections';
 import { RECITERS } from '../lib/options';
 import Icon from '../components/Icon.astro';
@@ -20,6 +21,7 @@ interface Props {
   description: string;
   path: string;
   canonical?: string;
+  alternates?: { lang: string; path: string }[]; // the same surah in other languages, this page included
   noindex?: boolean;
   crumbs?: Crumb[];
   jsonLd?: Record<string, unknown>[];
@@ -29,9 +31,9 @@ interface Props {
   ogType?: string;
 }
 
-const { title, description, path, canonical = path, noindex = false, crumbs = [], jsonLd = [], urduFont = false, reader = false, ogType = 'website' } = Astro.props;
+const { title, description, path, canonical = path, noindex = false, alternates = [], crumbs = [], jsonLd = [], urduFont = false, reader = false, ogType = 'website' } = Astro.props;
 const canonicalUrl = SITE + (canonical === '/' ? '/' : canonical);
-const ogImage = 'https://raw.githubusercontent.com/The-Quran-Project/Quran-Audio/main/banner.png';
+const ogImage = SITE + '/og.png';
 
 // Browsers only download the families a page actually uses, so the optional Quran faces cost nothing here.
 const fonts = [
@@ -41,6 +43,7 @@ const fonts = [
   'family=Amiri+Quran',
   'family=Noto+Naskh+Arabic:wght@400',
   'family=Noto+Sans+Bengali:wght@400;600',
+  'family=Noto+Sans+Devanagari:wght@400;600',
 ].join('&');
 
 const schema = [
@@ -97,6 +100,8 @@ const popular = [36, 67, 55, 56, 18, 73, 1, 2, 62, 48].map((n) => getSurahs()[n 
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={SITE + a.path} />)}
+    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={SITE + alternates[0].path} />}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     <meta name="google-site-verification" content="V6jH53vmXBPCB3BYr14B5Ly3mPcXLqb6r7cpWCckA0s" />
 
@@ -106,6 +111,8 @@ const popular = [36, 67, 55, 56, 18, 73, 1, 2, 62, 48].map((n) => getSurahs()[n 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -207,18 +214,22 @@ const popular = [36, 67, 55, 56, 18, 73, 1, 2, 62, 48].map((n) => getSurahs()[n 
         <div>
           <h2 class="mb-2 text-base font-bold">Collections</h2>
           <ul class="text-muted">
-            {COLLECTIONS.map((c) => <li><a href={`/${c.slug}`} class="block py-1.5 hover:text-accent">{c.short}</a></li>)}
+            {COLLECTIONS.slice(0, 10).map((c) => <li><a href={`/${c.slug}`} class="block py-1.5 hover:text-accent">{c.short}</a></li>)}
           </ul>
         </div>
         <div>
           <h2 class="mb-2 text-base font-bold">Nur al-Quran</h2>
           <ul class="text-muted">
+            {NATIVE_LANGS.map((l) => <li><a href={hubUrl(l)} class="block py-1.5 hover:text-accent">{hubLabel(l)}</a></li>)}
+            <li><a href="/surah-list" class="block py-1.5 hover:text-accent">List of 114 Surahs</a></li>
+            <li><a href="/quran-verses-about" class="block py-1.5 hover:text-accent">Verses by Subject</a></li>
+            <li><a href="/prophets-in-quran" class="block py-1.5 hover:text-accent">Prophets in the Quran</a></li>
             <li><a href="/about" class="block py-1.5 hover:text-accent">About & Sources</a></li>
             <li><a href="/donate" class="block py-1.5 hover:text-accent">Donate</a></li>
             <li><button type="button" data-install hidden class="block py-1.5 hover:text-accent">Install the app</button></li>
           </ul>
           <p class="mt-4 text-xs leading-relaxed text-muted">
-            Arabic text and font: QuranWBW and Quran.com (IndoPak), Tanzil (Madinah). Translations: Saheeh International, Kanzul Iman (Imam Ahmed Raza Khan), Fateh Muhammad Jalandhry, Muhiuddin Khan. Tafsir: Ibn Kathir, Ma'ariful Qur'an, Tazkirul Quran.
+            Arabic text and font: QuranWBW and Quran.com (IndoPak), Tanzil (Madinah). Translations: Saheeh International, Kanzul Iman (Imam Ahmed Raza Khan), Fateh Muhammad Jalandhry, Muhiuddin Khan, Muhammad Farooq Khan. Tafsir: Ibn Kathir, Ma'ariful Qur'an, Tazkirul Quran.
           </p>
         </div>
       </div>

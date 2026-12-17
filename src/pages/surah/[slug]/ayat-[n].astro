@@ -3,8 +3,9 @@ import Base from '../../../layouts/Base.astro';
 import AyahBlock from '../../../components/AyahBlock.astro';
 import Facts from '../../../components/Facts.astro';
 import PrevNext from '../../../components/PrevNext.astro';
-import { SITE, fitTitle, getSurahs, getSurah, getTafsir, isAyahIndexable, ayahUrl, paraUrl, surahTitle, surahUrl, popularName, truncate, type Ayah, type Surah, type VerseRef } from '../../../lib/quran';
+import { SITE, fitTitle, getSurahs, getSurah, getTafsir, isAyahIndexable, ayahUrl, paraUrl, rukuUrl, surahTitle, surahUrl, popularName, truncate, type Ayah, type Surah, type VerseRef } from '../../../lib/quran';
 import { PARA_NAMES } from '../../../lib/names';
+import { topicUrl, topicsOfAyah } from '../../../lib/topics';
 import { CANONICAL_OVERRIDES } from '../../../lib/collections';
 
 export function getStaticPaths() {
@@ -28,8 +29,10 @@ const indexable = isAyahIndexable(s.number, a.number) && canonical === path;
 const prev = a.number > 1 ? { s, n: a.number - 1 } : s.number > 1 ? { s: getSurah(s.number - 1), n: getSurah(s.number - 1).ayahCount } : null;
 const next = a.number < s.ayahCount ? { s, n: a.number + 1 } : s.number < 114 ? { s: getSurah(s.number + 1), n: 1 } : null;
 
-const title = fitTitle(`${surahTitle(s)} Ayat ${a.number} (${key})`, ['Translation, Tafsir & Audio', 'Translation & Tafsir', 'Tafsir']);
-const description = `${surahTitle(s)} ayah ${a.number}: "${truncate(a.english, 110)}" Read ${key} in Arabic with English, Urdu and Bangla translation, transliteration and tafsir.`;
+const title = fitTitle(`${surahTitle(s)} Ayat ${a.number} (${key})`, ['Urdu & English Translation, Tafsir', 'Translation, Tafsir & Audio', 'Translation & Tafsir', 'Tafsir']);
+const description = `${surahTitle(s)} ayah ${a.number}: "${truncate(a.english, 110)}" Read ${key} in Arabic with English, Urdu, Bangla and Hindi translation, transliteration and tafsir.`;
+const topics = topicsOfAyah(s.number, a.number);
+const ruku = s.ayahs.slice(0, a.number - 1).filter((x) => x.rukuEnd).length + 1;
 const rangeText = ({ from, to }: { from: VerseRef; to: VerseRef }) =>
   from.surah === to.surah ? `${from.surah}:${from.ayah}–${to.ayah}` : `${from.surah}:${from.ayah}–${to.surah}:${to.ayah}`;
 const groupStart = ({ from }: { from: VerseRef }) => `${ayahUrl(getSurah(from.surah), from.ayah)}#tafsir`;
@@ -65,7 +68,7 @@ const jsonLd = [
   <div class="wrap">
     <h1 class="pt-3 text-sm font-semibold text-muted">{surahTitle(s)} Ayat {a.number}</h1>
 
-    <AyahBlock ayah={a} surah={s} langs={['english', 'urdu', 'bangla']} single />
+    <AyahBlock ayah={a} surah={s} langs={['english', 'urdu', 'bangla', 'hindi']} single />
 
     <PrevNext
       label="Verse navigation"
@@ -107,7 +110,8 @@ const jsonLd = [
           ['Ayah', `${a.number} of ${s.ayahCount}`],
           ['Para (juz)', [{ text: `Para ${a.juz} (${PARA_NAMES[a.juz - 1].name})`, href: paraUrl(a.juz) }]],
           ['Mushaf page', String(a.page)],
-          ['Ruku', `${a.ruku} (of the whole Quran)`],
+          ['Ruku', s.rukuCount > 1 ? [{ text: `${ruku} of ${s.rukuCount}`, href: rukuUrl(s, ruku) }] : '1 of 1'],
+          ...(topics.length ? [['Subject', topics.map((t) => ({ text: t.name.replace(/^the /, ''), href: topicUrl(t) }))] as [string, { text: string; href: string }[]]] : []),
           ['Manzil', String(a.manzil)],
         ]}
       />

@@ -1,0 +1,72 @@
+---
+// One ruku of a surah with several, for students and readers who divide long surahs by ruku.
+import Base from '../../../layouts/Base.astro';
+import Facts from '../../../components/Facts.astro';
+import MushafPages from '../../../components/MushafPages.astro';
+import Pager from '../../../components/Pager.astro';
+import Passages from '../../../components/Passages.astro';
+import PrevNext from '../../../components/PrevNext.astro';
+import ReaderBar from '../../../components/ReaderBar.astro';
+import ViewSwitch from '../../../components/ViewSwitch.astro';
+import { SITE, ayahUrl, fitTitle, getRukus, getSurahs, paraUrl, rukuUrl, surahTitle, surahUrl, truncate } from '../../../lib/quran';
+
+export function getStaticPaths() {
+  return getSurahs()
+    .filter((s) => s.rukuCount > 1)
+    .flatMap((surah) => getRukus(surah).map((ayahs, i) => ({ params: { slug: surah.slug, n: String(i + 1) }, props: { surah, ayahs, n: i + 1 } })));
+}
+
+const { surah: s, ayahs, n } = Astro.props;
+const path = rukuUrl(s, n);
+const [a, z] = [ayahs[0], ayahs[ayahs.length - 1]];
+const range = a === z ? `Ayah ${a.number}` : `Ayat ${a.number}–${z.number}`;
+const paras = [...new Set(ayahs.map((x) => x.juz))];
+const name = `${surahTitle(s)} Ruku ${n}`;
+const near = (m: number) => ({ href: rukuUrl(s, m), title: `Ruku ${m}` });
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: `${name} (${s.number}:${a.number}–${z.number})`,
+  position: n,
+  inLanguage: ['ar', 'ur', 'en'],
+  url: SITE + path,
+  isPartOf: { '@type': 'Chapter', name: surahTitle(s), url: SITE + surahUrl(s) },
+}];
+---
+<Base
+  title={fitTitle(`${name} (${range})`, ['Urdu & English Translation', 'with Translation'])}
+  description={`Read ${name} of ${s.rukuCount}, ${range.toLowerCase()}, in Arabic with Urdu and English translation and audio. It begins: "${truncate(a.english, 90)}"`}
+  path={path}
+  crumbs={[{ name: surahTitle(s), url: surahUrl(s) }, { name: `Ruku ${n}`, url: path }]}
+  jsonLd={jsonLd}
+  reader
+  ogType="article"
+>
+  <ReaderBar title={name} rest={` (${range}) with Urdu and English translation`} />
+  <div class="wrap">
+    <ViewSwitch items={[{ label: 'With translation', href: path, current: true }]} />
+    <MushafPages surahs={[s]} />
+    <Passages passages={[{ s, ayahs }]} langs={['urdu', 'english']} />
+    <Pager />
+    <PrevNext
+      label="Ruku navigation"
+      prev={n > 1 ? { ...near(n - 1), label: 'Previous' } : null}
+      next={n < s.rukuCount ? { ...near(n + 1), label: 'Next' } : null}
+    />
+    <section class="no-print mt-14 space-y-4">
+      <h2 class="h2">About {name}</h2>
+      <p class="leading-relaxed">
+        {surahTitle(s)} has {s.rukuCount} rukus. Ruku {n} is {range.toLowerCase()}, {ayahs.length} {ayahs.length === 1 ? 'ayah' : 'ayat'} long.
+        {' '}Read the commentary from its <a href={`${ayahUrl(s, a.number)}#tafsir`} class="link">first ayah</a>, or open the <a href={`${surahUrl(s, 'urdu')}#ayah-${a.number}`} class="link">full surah in Urdu</a>.
+      </p>
+      <Facts
+        rows={[
+          ['Surah', [{ text: `${s.number}. ${surahTitle(s)}`, href: surahUrl(s) }]],
+          ['Ruku', `${n} of ${s.rukuCount}`],
+          ['Ayat', a === z ? String(a.number) : `${a.number}–${z.number}`],
+          ['Para (juz)', paras.map((p) => ({ text: `Para ${p}`, href: paraUrl(p) }))],
+        ]}
+      />
+    </section>
+  </div>
+</Base>

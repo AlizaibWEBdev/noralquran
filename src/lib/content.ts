@@ -2,11 +2,40 @@
 // differ per surah (position, length, paras, pages, sajda, neighbours), so no
 // two pages share boilerplate paragraphs.
 import { ORDINAL, PARA_NAMES } from './names';
+import { nativeCopy } from './native';
 import { TRANSLATIONS, getSurah, paraUrl, plural, popularName, surahTitle, surahUrl, type Lang, type Surah } from './quran';
 
 const paraLabel = (n: number) => `Para ${n} (${PARA_NAMES[n - 1].name})`;
 const list = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
+// Surahs many readers know by their first words ("Araital Lazi surah", "Inna Anzalna").
+const OPENING_WORDS: Record<number, string> = {
+  48: 'Inna Fatahna',
+  67: 'Tabarakallazi',
+  78: "Amma Yatasa'aloon",
+  86: 'Was Samai Wat Tariq',
+  87: "Sabbihisma Rabbikal A'la",
+  91: 'Wash Shamsi Wa Duhaha',
+  93: 'Wad Duha',
+  94: 'Alam Nashrah',
+  95: 'Wat Teeni Waz Zaitoon',
+  96: 'Iqra Bismi Rabbika',
+  97: 'Inna Anzalna',
+  99: 'Iza Zulzilat',
+  102: 'Alhakumut Takasur',
+  103: 'Wal Asr',
+  105: 'Alam Tara Kaifa',
+  106: 'Li Ilafi Quraish',
+  107: 'Araital Lazi',
+  108: 'Inna Atainakal Kausar',
+  109: 'Qul Ya Ayyuhal Kafirun',
+  110: 'Iza Jaa Nasrullah',
+  111: 'Tabbat Yada',
+  112: 'Qul Huwallahu Ahad',
+  113: 'Qul Auzu Bi Rabbil Falaq',
+  114: 'Qul Auzu Bi Rabbin Nas',
+};
 
 export function aliasText(s: Surah) {
   const seen = new Set([popularName(s).toLowerCase().replace(/[-']/g, '')]);
@@ -30,7 +59,7 @@ export function surahDescription(s: Surah, lang: Lang) {
   const base = `${surahTitle(s)} (${s.arabicName}) is the ${ORDINAL(s.number)} surah of the Quran, a ${s.revelation} surah with ${s.ayahCount} ayat.`;
   return lang === 'english'
     ? `Read ${surahTitle(s)} online in Arabic with English translation, transliteration and audio. ${base}`
-    : `Read ${surahTitle(s)} with ${t.label} translation (${t.translator}) online, with Arabic text and audio. ${base}`;
+    : `Read ${surahTitle(s)} in Arabic with ${t.label} translation${lang === 'bangla' ? ' and meaning' : ' (tarjuma)'} under every ayah, audio and tafsir. ${nativeCopy(s, lang).facts}`;
 }
 
 export function aboutSurah(s: Surah): string[] {
@@ -45,7 +74,8 @@ export function aboutSurah(s: Surah): string[] {
     `It is a ${s.revelation} surah, ` +
     `${s.revelation === 'Makki' ? 'revealed in Makkah before the Hijrah' : 'revealed in Madinah after the Hijrah'}, ` +
     `and has ${plural(s.ayahCount, 'ayah')} in ${plural(s.rukuCount, 'ruku')}.` +
-    (aliases.length ? ` It is also written as ${list(aliases.map((a) => `Surah ${a}`))}.` : '');
+    (aliases.length ? ` It is also written as ${list(aliases.map((a) => `Surah ${a}`))}.` : '') +
+    (OPENING_WORDS[s.number] ? ` Many people know it by its opening words, "${OPENING_WORDS[s.number]}".` : '');
 
   const p2 =
     `${paraText(s)}, and covers ${pageRange} of the standard 604-page Madani mushaf. ` +
@@ -58,7 +88,7 @@ export function aboutSurah(s: Surah): string[] {
   return [p1, p2];
 }
 
-export function surahFaq(s: Surah, lang: Lang) {
+export function surahFaq(s: Surah) {
   const t = surahTitle(s);
   const items = [
     { q: `How many ayat are in ${t}?`, a: `${t} has ${plural(s.ayahCount, 'ayah')} (verses) and ${plural(s.rukuCount, 'ruku')}.` },
@@ -67,6 +97,9 @@ export function surahFaq(s: Surah, lang: Lang) {
   ];
   if (s.meaning) {
     items.push({ q: `What does the name "${popularName(s)}" mean?`, a: `"${popularName(s)}" (${s.arabicName}) is usually translated as "${s.meaning}".` });
+  }
+  if (OPENING_WORDS[s.number]) {
+    items.push({ q: `Which surah starts with "${OPENING_WORDS[s.number]}"?`, a: `"${OPENING_WORDS[s.number]}" is the opening of ${t} (${s.arabicName}), surah number ${s.number}.` });
   }
   if (s.sajdaAyahs.length) {
     items.push({
@@ -78,13 +111,6 @@ export function surahFaq(s: Surah, lang: Lang) {
     q: `Can I listen to ${t} online?`,
     a: `Yes. Press play at the top of the page to hear the full surah verse by verse in the voice of Mishary Rashid Alafasy, or tap Play on any ayah to start from there. The current verse is highlighted as it plays.`,
   });
-  if (lang !== 'english') {
-    const tr = TRANSLATIONS[lang];
-    items.push({
-      q: `Whose ${tr.label} translation of ${t} is this?`,
-      a: `The ${tr.label} translation on this page is by ${tr.translator}, shown under the Arabic text of every ayah.`,
-    });
-  }
   return items;
 }
 

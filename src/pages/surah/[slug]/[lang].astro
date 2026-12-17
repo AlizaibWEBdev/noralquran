@@ -1,10 +1,10 @@
 ---
 import SurahPage from '../../../components/SurahPage.astro';
-import { getSurahs, type Lang } from '../../../lib/quran';
+import { getSurahs } from '../../../lib/quran';
+import { NATIVE_LANGS } from '../../../lib/native';
 
 export function getStaticPaths() {
-  const langs: Lang[] = ['urdu', 'bangla'];
-  return getSurahs().flatMap((surah) => langs.map((lang) => ({ params: { slug: surah.slug, lang }, props: { surah, lang } })));
+  return getSurahs().flatMap((surah) => NATIVE_LANGS.map((lang) => ({ params: { slug: surah.slug, lang }, props: { surah, lang } })));
 }
 
 const { surah, lang } = Astro.props;

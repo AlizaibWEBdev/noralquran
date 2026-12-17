@@ -25,11 +25,17 @@ Requires Node 22.12+.
 | --- | --- | --- |
 | `/` | 1 | All surahs, paras, collections |
 | `/surah/yaseen` | 114 | Arabic, transliteration, English (Saheeh International), facts, FAQ, audio |
-| `/surah/yaseen/urdu`, `/surah/yaseen/bangla` | 228 | Arabic with Urdu (Kanzul Iman) or Bangla (Muhiuddin Khan) translation |
-| `/surah/yaseen/ayat-1` | 6,236 | One verse in all three translations + tafsir (Ibn Kathir, Ma'ariful Qur'an, Tazkirul Quran) |
+| `/surah/yaseen/urdu`, `/bangla`, `/hindi` | 342 | Arabic with Urdu (Kanzul Iman), Bangla (Muhiuddin Khan) or Hindi (Farooq Khan) translation; page text in that language (`src/lib/native.ts`) |
+| `/quran-with-urdu-translation`, `-bangla-`, `-hindi-` | 3 | All surahs in one translation |
+| `/surah/yaseen/ayat-1` | 6,236 | One verse in all four translations + tafsir (Ibn Kathir, Ma'ariful Qur'an, Tazkirul Quran) |
 | `/para`, `/para/1`–`/para/30` | 31 | Each juz with Urdu + English translation |
 | `/manzil/1`–`/manzil/7` | 7 | Each manzil, Arabic only |
-| `/ayatul-kursi`, `/panj-surah`, `/manzil`, `/4-qul`, `/last-10-surahs`, `/last-2-ayat-baqarah` | 6 | Curated collections (`src/lib/collections.ts`) |
+| `/surah/yaseen/transliteration` | 114 | Arabic with the text in English letters |
+| `/surah/yaseen/ruku-1` | ~520 | One ruku with Urdu + English, for surahs with more than one |
+| `/quran-verses-about/patience` | 33 + list | Verses by subject (`src/lib/topics.ts`) |
+| `/prophets-in-quran/musa` | 25 + list | Every verse naming a prophet, found in the text and checked against a known count (`src/lib/prophets.ts`) |
+| `/surah-list`, `/makki-surahs`, `/madani-surahs` | 3 | Tables of surahs |
+| `/ayatul-kursi`, `/panj-surah`, `/last-2-ayat-baqarah`, `/rabbana-duas`, … | 20 | Curated collections and passages (`src/lib/collections.ts`) |
 
 Slugs use the spelling people search for most (`yaseen`, `rahman`, `juma`). Other spellings and surah numbers 301-redirect to the canonical URL (`/surah/yasin`, `/surah/36` → `/surah/yaseen`), and `/juz/N` → `/para/N`.
 
@@ -78,6 +84,10 @@ Neighbouring ayahs often share one block of tafsir (e.g. Ibn Kathir explains 36:
 An ayah page is **indexed** only if it carries at least 250 words of commentary that appears on no other page (`MIN_OWNED_TAFSIR_WORDS` in `src/lib/quran.ts`). Pages below that are still live for readers but are `noindex, follow` and left out of the sitemap. The same function drives both the robots tag and the sitemap, so they cannot disagree.
 
 The source API sometimes returns a neighbouring group's tafsir for a verse it does not cover; those entries are dropped at build time.
+
+## Sitemap dates
+
+After a real change to page content, update `LAST_CHANGED` in `src/lib/sitemap.ts`. Leave it alone for design changes.
 
 ## After deploying
 

@@ -1,0 +1,28 @@
+---
+import { paraUrl, popularName, surahUrl, type Surah } from '../lib/quran';
+import { nativeTitle } from '../lib/native';
+interface Props { surahs: Surah[] }
+const { surahs } = Astro.props;
+---
+<div class="card mt-6 overflow-x-auto">
+  <table class="w-full text-left text-sm whitespace-nowrap">
+    <thead class="text-muted">
+      <tr class="border-b border-line">{['No.', 'Surah', 'Arabic', 'Urdu', 'Meaning', 'Ayat', 'Ruku', 'Para', 'Revealed'].map((h) => <th scope="col" class="px-3 py-3 font-semibold">{h}</th>)}</tr>
+    </thead>
+    <tbody class="divide-y divide-line">
+      {surahs.map((s) => (
+        <tr>
+          <td class="px-3 py-2">{s.number}</td>
+          <td class="px-3 py-2 font-semibold"><a href={surahUrl(s)} class="link">Surah {popularName(s)}</a></td>
+          <td class="arabic-name px-3 py-2 text-xl" lang="ar">{s.arabicName}</td>
+          <td class="px-3 py-2" lang="ur" dir="rtl"><a href={surahUrl(s, 'urdu')} class="hover:text-accent">{nativeTitle(s, 'urdu')}</a></td>
+          <td class="px-3 py-2">{s.meaning ?? '–'}</td>
+          <td class="px-3 py-2">{s.ayahCount}</td>
+          <td class="px-3 py-2">{s.rukuCount}</td>
+          <td class="px-3 py-2">{s.juz.map((j, i) => <>{i > 0 && ', '}<a href={paraUrl(j)} class="hover:text-accent">{j}</a></>)}</td>
+          <td class="px-3 py-2">{s.revelation === 'Makki' ? 'Makkah' : 'Madinah'}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

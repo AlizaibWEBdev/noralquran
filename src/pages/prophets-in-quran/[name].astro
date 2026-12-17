@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import Passages from '../../components/Passages.astro';
+import ReaderBar from '../../components/ReaderBar.astro';
+import { SITE, fitTitle, getSurah, plural, popularName } from '../../lib/quran';
+import { PROPHETS, prophetUrl, prophetVerses } from '../../lib/prophets';
+
+export function getStaticPaths() {
+  return PROPHETS.map((p) => ({ params: { name: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const path = prophetUrl(p);
+const { ayahs, count } = prophetVerses(p);
+const passages = [...new Set(ayahs.map((a) => a.surah))].map((n) => ({ s: getSurah(n), ayahs: ayahs.filter((a) => a.surah === n) }));
+const name = `Prophet ${p.name}${p.english && p.english !== p.name ? ` (${p.english})` : ''}`;
+const honour = p.slug === 'muhammad' ? 'ﷺ' : 'عليه السلام';
+const most = [...passages].sort((a, b) => b.ayahs.length - a.ayahs.length)[0];
+const faq = [
+  { q: `How many times is Prophet ${p.name} mentioned in the Quran?`, a: `The name ${p.name} occurs ${count} times, in ${ayahs.length} ayat of ${plural(passages.length, 'surah')}. The count covers the name itself, not verses that speak of him without naming him.` },
+  passages.length > 1 && most.ayahs.length > 1
+    ? { q: `Which surah names Prophet ${p.name} most?`, a: `Surah ${popularName(most.s)}, in ${most.ayahs.length} ayat.` }
+    : { q: `Where is Prophet ${p.name} named in the Quran?`, a: `In ${ayahs.map((a) => `Surah ${popularName(getSurah(a.surah))} ${a.surah}:${a.number}`).join(' and ')}.` },
+];
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${name} in the Quran`,
+  inLanguage: ['ar', 'en', 'ur'],
+  url: SITE + path,
+  about: { '@type': 'Person', name: p.name, alternateName: p.english ?? undefined },
+}];
+---
+<Base
+  title={fitTitle(`${name} in the Quran`, [`All ${ayahs.length} Verses`])}
+  description={`${p.intro} Read the ${ayahs.length} ayat that name him, in Arabic with Urdu and English translation.`}
+  path={path}
+  crumbs={[{ name: 'Prophets in the Quran', url: '/prophets-in-quran' }, { name: `Prophet ${p.name}`, url: path }]}
+  jsonLd={jsonLd}
+  reader
+  ogType="article"
+>
+  <ReaderBar title={`Prophet ${p.name}`} rest={`${name.slice(`Prophet ${p.name}`.length)} in the Quran`} />
+  <div class="wrap">
+    <p class="mt-5 text-lg font-semibold">Prophet {p.name} <span lang="ar">{honour}</span></p>
+    <p class="mt-2 text-lg leading-relaxed">{p.intro}</p>
+    <p class="mt-2 text-sm text-muted">Named {count} times, in {ayahs.length} ayat of {plural(passages.length, 'surah')} · <span lang="ur">{p.urdu}</span></p>
+    <Passages passages={passages} langs={['english', 'urdu']} />
+    <Faq title={`Prophet ${p.name}: common questions`} items={faq} />
+    <nav class="no-print mt-14" aria-label="Other prophets">
+      <h2 class="h2 mb-4">Other prophets</h2>
+      <ul class="flex flex-wrap gap-2">{PROPHETS.filter((o) => o !== p).map((o) => <li><a href={prophetUrl(o)} class="btn">{o.name}</a></li>)}</ul>
+    </nav>
+  </div>
+</Base>

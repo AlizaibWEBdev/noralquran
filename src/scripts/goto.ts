@@ -96,11 +96,11 @@ function hitNode(h: Hit) {
   const s = data!.surahs[h.s - 1];
   const rtl = h.lang === 'arabic' || h.lang === 'urdu';
   const a = el('a', 'block rounded-lg px-3 py-3 hover:bg-soft focus:bg-soft') as HTMLAnchorElement;
-  a.href = `/surah/${s.slug}${h.lang === 'urdu' || h.lang === 'bangla' ? `/${h.lang}` : ''}#ayah-${h.a}`;
+  a.href = `/surah/${s.slug}${h.lang === 'urdu' || h.lang === 'bangla' || h.lang === 'hindi' ? `/${h.lang}` : ''}#ayah-${h.a}`;
   a.append(el('span', 'block text-sm font-semibold text-muted', `Surah ${s.name} ${h.s}:${h.a}`));
   const text = el('span', `mt-1 line-clamp-3 ${h.lang === 'arabic' ? 'arabic search-arabic' : `translation ${h.lang}`}`);
   text.dir = rtl ? 'rtl' : 'ltr';
-  text.lang = { arabic: 'ar', english: 'en', urdu: 'ur', bangla: 'bn' }[h.lang];
+  text.lang = { arabic: 'ar', english: 'en', urdu: 'ur', bangla: 'bn', hindi: 'hi' }[h.lang];
   // Start long ayahs near the match so it is in view.
   const start = h.from > 12 ? h.from - 6 : 0;
   const found = el('mark', '', h.words.slice(h.from, h.to + 1).join(' '));

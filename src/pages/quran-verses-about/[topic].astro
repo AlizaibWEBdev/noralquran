@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import Passages from '../../components/Passages.astro';
+import ReaderBar from '../../components/ReaderBar.astro';
+import { SITE, fitTitle, passagesOf, popularName } from '../../lib/quran';
+import { TOPICS, topicUrl } from '../../lib/topics';
+
+export function getStaticPaths() {
+  return TOPICS.map((topic) => ({ params: { topic: topic.slug }, props: { topic } }));
+}
+const { topic: t } = Astro.props;
+const path = topicUrl(t);
+const passages = passagesOf(t.verses);
+const count = passages.reduce((n, p) => n + p.ayahs.length, 0);
+const surahs = [...new Set(passages.map((p) => popularName(p.s)))];
+const name = `Quran Verses About ${t.name}`;
+const at = TOPICS.indexOf(t);
+// The next few in the list, so every page is linked from several others.
+const more = Array.from({ length: 8 }, (_, i) => TOPICS[(at + i + 1) % TOPICS.length]);
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name,
+  description: t.intro,
+  inLanguage: ['ar', 'en', 'ur'],
+  url: SITE + path,
+}];
+---
+<Base
+  title={fitTitle(name, [`${count} Ayat in Urdu & English`, `${count} Ayat`])}
+  description={`${t.intro} ${count} ayat in Arabic with Urdu and English translation.`}
+  path={path}
+  crumbs={[{ name: 'Verses by subject', url: '/quran-verses-about' }, { name: t.name.replace(/^the /, ''), url: path }]}
+  jsonLd={jsonLd}
+  reader
+  ogType="article"
+>
+  <ReaderBar title={t.name.replace(/^the /, '')} rest={`: ${name}`} />
+  <div class="wrap">
+    <p class="mt-5 text-lg leading-relaxed">{t.intro}</p>
+    <p class="mt-2 text-sm text-muted">{count} ayat from {surahs.length === 1 ? `Surah ${surahs[0]}` : `${surahs.length} surahs`} · <span lang="ur">{t.urdu}</span></p>
+    <Passages passages={passages} langs={['english', 'urdu']} />
+    <section class="no-print mt-14">
+      <p class="leading-relaxed text-muted">This is a selection, not every verse on the subject. Open any ayah to read it in context with tafsir.</p>
+      <h2 class="h2 mt-10 mb-4">More subjects</h2>
+      <ul class="flex flex-wrap gap-2">
+        {more.map((o) => <li><a href={topicUrl(o)} class="btn">{o.name.replace(/^the /, '')}</a></li>)}
+        <li><a href="/quran-verses-about" class="btn">All subjects</a></li>
+      </ul>
+    </section>
+  </div>
+</Base>

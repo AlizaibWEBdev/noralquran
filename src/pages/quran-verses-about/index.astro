@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { TOPICS, topicUrl } from '../../lib/topics';
+---
+<Base
+  title="Quran Verses by Subject – Ayat About Patience, Marriage, Dua"
+  description={`Quran verses on ${TOPICS.length} subjects, from patience, parents and marriage to death and Jannah, in Arabic with Urdu and English translation, audio and tafsir.`}
+  path="/quran-verses-about"
+  crumbs={[{ name: 'Verses by subject', url: '/quran-verses-about' }]}
+>
+  <div class="wrap-wide">
+    <h1 class="pt-5 pb-4 text-xl font-bold tracking-tight sm:text-2xl">Quran verses by subject</h1>
+    <ul class="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+      {TOPICS.map((t) => (
+        <li><a href={topicUrl(t)} class="card block h-full p-4 hover:border-accent">
+          <span class="flex justify-between gap-3 font-bold"><span>{t.name.replace(/^the /, '')}</span><span lang="ur" dir="rtl">{t.urdu}</span></span>
+          <span class="mt-1 block text-sm leading-relaxed text-muted">{t.intro}</span>
+        </a></li>
+      ))}
+    </ul>
+  </div>
+</Base>

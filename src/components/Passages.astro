@@ -1,0 +1,29 @@
+---
+// Passages of one or more surahs, each under the name of its surah.
+import AyahBlock from './AyahBlock.astro';
+import Opening from './Opening.astro';
+import { popularName, surahUrl, type Ayah, type Lang, type Surah } from '../lib/quran';
+export interface Passage { s: Surah; ayahs: Ayah[] }
+interface Props { passages: Passage[]; langs: Lang[] }
+const { passages, langs } = Astro.props;
+const label = ({ s, ayahs }: Passage) => {
+  const [a, z] = [ayahs[0].number, ayahs[ayahs.length - 1].number];
+  if (ayahs.length === s.ayahCount) return `${s.ayahCount} ayat`;
+  if (ayahs.length === 1) return `ayah ${a}`;
+  return z - a + 1 === ayahs.length ? `ayat ${a}–${z}` : `${ayahs.length} ayat`;
+};
+// The banner of a surah belongs above its first ayah only when the passage reads on from there.
+const opens = ({ ayahs }: Passage) => ayahs[0].number === 1 && ayahs[ayahs.length - 1].number === ayahs.length;
+---
+{passages.map((p) => (
+  <section class="passage mt-4">
+    <h2 class="h2">
+      <a href={surahUrl(p.s)} class="hover:text-accent">Surah {popularName(p.s)}</a>
+      <span class="ml-1 text-base font-normal text-muted">{label(p)}</span>
+    </h2>
+    {opens(p) && <Opening surah={p.s} />}
+    <div class="ayah-list mt-2" data-surah-name={opens(p) ? p.s.arabicName : undefined}>
+      {p.ayahs.map((a) => <AyahBlock ayah={a} surah={p.s} langs={langs} manySurahs />)}
+    </div>
+  </section>
+))}

@@ -4,6 +4,7 @@ import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
 import QuranRow from '../components/QuranRow.astro';
 import { SITE, SITE_NAME, getSurahs, getManzils, getParas, manzilUrl, surahUrl, paraUrl, popularName } from '../lib/quran';
+import { NATIVE_LANGS, hubLabel, hubUrl } from '../lib/native';
 import { COLLECTIONS } from '../lib/collections';
 
 const surahs = getSurahs();
@@ -13,7 +14,7 @@ const slugs = surahs.map((s) => s.slug);
 
 const faq = [
   { q: 'Can I read the Quran online for free?', a: 'Yes. Every surah, para and ayah on Nur al-Quran is free to read and listen to, with no sign-up and no ads.' },
-  { q: 'Which translations are available?', a: 'English by Saheeh International, Urdu from Kanzul Iman by Imam Ahmed Raza Khan (or Fateh Muhammad Jalandhry) and Bangla by Muhiuddin Khan, alongside the Arabic in the IndoPak or Madinah script and an English transliteration.' },
+  { q: 'Which translations are available?', a: 'English by Saheeh International, Urdu from Kanzul Iman by Imam Ahmed Raza Khan (or Fateh Muhammad Jalandhry), Bangla by Muhiuddin Khan and Hindi by Muhammad Farooq Khan and Muhammad Ahmed, alongside the Arabic in the IndoPak or Madinah script and an English transliteration.' },
   { q: 'Can I listen to the Quran online?', a: 'Yes. Every surah, para and collection has a play button that plays the recitation verse by verse, highlighting each ayah. Choose from five reciters in the player, including Mishary Rashid Alafasy.' },
   { q: 'Is there tafsir?', a: 'Yes. Each ayah page includes commentary from Tafsir Ibn Kathir, Ma\'ariful Qur\'an and Tazkirul Quran.' },
   { q: 'How do I read the Quran para by para?', a: 'Open the Para section to read the Quran in 30 parts, from Para 1 (Alif Lam Meem) to Para 30 (Amma Yatasa\'aloon). Reading one para a day completes the Quran in a month.' },
@@ -27,7 +28,7 @@ const jsonLd = [
 
 <Base
   title="Read Quran Online – Al Quran with Translation, Audio & Tafsir"
-  description="Read the Holy Quran online free: all 114 surahs and 30 paras in Arabic with English, Urdu and Bangla translation, transliteration, verse-by-verse audio and tafsir."
+  description="Read the Holy Quran online free: all 114 surahs and 30 paras in Arabic with English, Urdu, Bangla and Hindi translation, transliteration, verse-by-verse audio and tafsir."
   path="/"
   jsonLd={jsonLd}
 >
@@ -101,7 +102,7 @@ const jsonLd = [
     <section class="mt-6 grid gap-8 md:grid-cols-3">
       <div>
         <h2 class="mb-2 text-lg font-bold">Arabic with translation</h2>
-        <p class="leading-relaxed text-muted">Every surah is available with <a href={surahUrl(surahs[35])} class="link">English</a>, <a href={surahUrl(surahs[35], 'urdu')} class="link">Urdu</a> and <a href={surahUrl(surahs[35], 'bangla')} class="link">Bangla</a> translation under each ayah, plus transliteration for readers learning Arabic.</p>
+        <p class="leading-relaxed text-muted">Every surah has an English translation and transliteration. Read the <a href={hubUrl('urdu')} class="link">Quran with Urdu translation</a>, <a href={hubUrl('bangla')} class="link">with Bangla translation</a> or <a href={hubUrl('hindi')} class="link">with Hindi translation</a> under each ayah.</p>
       </div>
       <div>
         <h2 class="mb-2 text-lg font-bold">Listen verse by verse</h2>
@@ -116,6 +117,10 @@ const jsonLd = [
     <h2 class="mt-12 mb-3 text-lg font-bold">Popular surahs and collections</h2>
     <ul class="flex flex-wrap gap-2">
       {popular.slice(0, 6).map((s) => <li><a href={surahUrl(s)} class="btn">Surah {popularName(s)}</a></li>)}
+      <li><a href="/surah-list" class="btn">List of 114 Surahs</a></li>
+      <li><a href="/quran-verses-about" class="btn">Verses by Subject</a></li>
+      <li><a href="/prophets-in-quran" class="btn">Prophets in the Quran</a></li>
+      {NATIVE_LANGS.map((l) => <li><a href={hubUrl(l)} class="btn">{hubLabel(l)}</a></li>)}
       {COLLECTIONS.map((c) => <li><a href={`/${c.slug}`} class="btn">{c.short}</a></li>)}
     </ul>
 

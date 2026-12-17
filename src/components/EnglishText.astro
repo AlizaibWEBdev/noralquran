@@ -1,0 +1,20 @@
+---
+// Short surahs as plain English text: the translation, then the Arabic in English letters.
+// The page opens on the Arabic print, so this is where a reader who asked for English finds it at once.
+import { TRANSLATIONS, surahTitle, type Surah } from '../lib/quran';
+interface Props { surah: Surah }
+const { surah: s } = Astro.props;
+const parts = [
+  { id: 'english', title: `${surahTitle(s)} in English`, note: `Translation by ${TRANSLATIONS.english.translator}`, text: s.ayahs.map((a) => a.english), cls: 'text-english' },
+  { id: 'transliteration', title: `${surahTitle(s)} transliteration`, note: 'The Arabic written in English letters', text: s.ayahs.map((a) => a.transliteration), cls: '' },
+];
+---
+{parts.map((p) => (
+  <section id={p.id} class:list={['mt-14 scroll-mt-20', p.cls]}>
+    <h2 class="h2">{p.title}</h2>
+    <p class="mt-1 text-sm text-muted">{p.note}</p>
+    <ol class="card mt-4 list-inside list-decimal space-y-3 p-5 leading-relaxed">
+      {p.text.map((t) => <li>{t}</li>)}
+    </ol>
+  </section>
+))}

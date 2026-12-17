@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import SurahTable from '../components/SurahTable.astro';
+import { getSurahs, popularName } from '../lib/quran';
+const surahs = getSurahs();
+const by = [...surahs].sort((a, b) => b.ayahCount - a.ayahCount);
+const longest = by[0];
+const shortest = Math.min(...surahs.map((s) => s.ayahCount));
+const total = surahs.reduce((n, s) => n + s.ayahCount, 0);
+const makki = surahs.filter((s) => s.revelation === 'Makki').length;
+const faq = [
+  { q: 'How many surahs are in the Quran?', a: `The Quran has 114 surahs: ${makki} Makki and ${114 - makki} Madani.` },
+  { q: 'What is the longest surah?', a: `Surah ${popularName(longest)}, with ${longest.ayahCount} ayat. The next longest by number of ayat are ${by.slice(1, 4).map((s) => `Surah ${popularName(s)} (${s.ayahCount})`).join(', ')}.` },
+  { q: 'Which is the shortest surah?', a: `Surah Kawthar (108), with ${shortest} short ayat. Surah Asr and Surah Nasr also have ${shortest} ayat but more words.` },
+  { q: 'How many ayat are in the Quran?', a: `${total.toLocaleString('en')} ayat in the numbering used in most printed copies.` },
+  { q: 'Which surahs are the first and last in the Quran?', a: 'Surah Fatiha is the first and Surah Nas is the last, in the order of the printed Quran.' },
+];
+---
+<Base
+  title="List of 114 Surahs of the Quran – Names, Ayat, Para & Meaning"
+  description="All 114 surahs of the Quran in order, with Arabic and Urdu names, English meaning, number of ayat and rukus, para, and whether each is Makki or Madani."
+  path="/surah-list"
+  crumbs={[{ name: 'Surah list', url: '/surah-list' }]}
+>
+  <div class="wrap-wide">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">List of the 114 surahs of the Quran</h1>
+    <p class="mt-3 max-w-prose leading-relaxed text-muted">Every surah in the order of the printed Quran. See also the <a href="/makki-surahs" class="link">Makki surahs</a> and <a href="/madani-surahs" class="link">Madani surahs</a>.</p>
+    <SurahTable surahs={surahs} />
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>

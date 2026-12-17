@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import SurahTable from '../components/SurahTable.astro';
+import { getSurahs } from '../lib/quran';
+export function getStaticPaths() {
+  return [
+    { params: { kind: 'makki' }, props: { kind: 'Makki' as const } },
+    { params: { kind: 'madani' }, props: { kind: 'Madani' as const } },
+  ];
+}
+const { kind } = Astro.props;
+const other = kind === 'Makki' ? 'Madani' : 'Makki';
+const surahs = getSurahs().filter((s) => s.revelation === kind);
+const ayat = surahs.reduce((n, s) => n + s.ayahCount, 0);
+const path = `/${kind.toLowerCase()}-surahs`;
+const about = {
+  Makki: 'Makki surahs were revealed before the Hijrah. Most are short, and they speak above all of the oneness of Allah, the Hereafter and the stories of earlier prophets.',
+  Madani: 'Madani surahs were revealed after the Hijrah, wherever the Prophet ﷺ was at the time. Many are long and set out laws of worship, family, trade and community life.',
+}[kind];
+const faq = [
+  { q: `How many ${kind} surahs are there in the Quran?`, a: `${surahs.length} of the 114 surahs are counted as ${kind} here, with ${ayat.toLocaleString('en')} ayat. Scholars differ about a few surahs, so other lists can vary slightly.` },
+  { q: 'What is the difference between Makki and Madani surahs?', a: 'The dividing line is the Hijrah: surahs revealed before it are called Makki, and those revealed after it Madani, whatever the place.' },
+];
+---
+<Base
+  title={`${kind} Surahs List – All ${surahs.length} Surahs Revealed ${kind === 'Makki' ? 'in Makkah' : 'in Madinah'}`}
+  description={`The ${surahs.length} ${kind} surahs of the Quran with Arabic and Urdu names, meaning, number of ayat, rukus and para, and what makes a surah ${kind}.`}
+  path={path}
+  crumbs={[{ name: 'Surah list', url: '/surah-list' }, { name: `${kind} surahs`, url: path }]}
+>
+  <div class="wrap-wide">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">{kind} surahs of the Quran ({surahs.length})</h1>
+    <p class="mt-3 max-w-prose leading-relaxed text-muted">{about} See also the <a href={`/${other.toLowerCase()}-surahs`} class="link">{other} surahs</a>.</p>
+    <SurahTable surahs={surahs} />
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>

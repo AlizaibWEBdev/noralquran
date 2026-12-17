@@ -3,19 +3,22 @@ import Icon from './Icon.astro';
 interface Props {
   title: string;
   items: { q: string; a: string }[];
+  lang?: string;
+  dir?: 'ltr' | 'rtl';
+  textClass?: string; // font of a language other than English
 }
-const { title, items } = Astro.props;
+const { title, items, lang, dir, textClass } = Astro.props;
 ---
 
-<section class="no-print mt-14">
-  <h2 class="h2 mb-4">{title}</h2>
+<section class="no-print mt-14" lang={lang} dir={dir}>
+  <h2 class:list={[textClass, 'h2 mb-4']}>{title}</h2>
   <div class="card divide-y divide-line">
     {items.map((f) => (
       <details class="group">
-        <summary class="flex min-h-14 list-none items-center justify-between gap-4 px-5 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+        <summary class:list={[textClass, 'flex min-h-14 list-none items-center justify-between gap-4 px-5 py-3 font-semibold [&::-webkit-details-marker]:hidden']}>
           {f.q}<Icon name="down" class="text-muted group-open:rotate-180" />
         </summary>
-        <p class="max-w-prose px-5 pb-5 leading-relaxed text-muted">{f.a}</p>
+        <p class:list={[textClass, 'max-w-prose px-5 pb-5 leading-relaxed text-muted']}>{f.a}</p>
       </details>
     ))}
   </div>

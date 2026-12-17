@@ -2,6 +2,7 @@
 // Shared body for /surah/[slug] (English) and /surah/[slug]/[lang] (Urdu, Bangla).
 import Base from '../layouts/Base.astro';
 import AyahBlock from './AyahBlock.astro';
+import EnglishText from './EnglishText.astro';
 import Facts from './Facts.astro';
 import Faq from './Faq.astro';
 import Icon from './Icon.astro';
@@ -11,9 +12,10 @@ import PrevNext from './PrevNext.astro';
 import Pager from './Pager.astro';
 import ReaderBar from './ReaderBar.astro';
 import ViewSwitch from './ViewSwitch.astro';
-import { SITE, TRANSLATIONS, fitTitle, getSurah, surahTitle, surahTitleFull, surahUrl, ayahUrl, truncate, type Lang, type Surah } from '../lib/quran';
+import { SITE, TRANSLATIONS, fitTitle, getSurah, surahTitle, surahTitleFull, surahUrl, ayahUrl, rukuUrl, translitUrl, truncate, type Lang, type Surah } from '../lib/quran';
 import { aboutSurah, surahDescription, surahFacts, surahFaq } from '../lib/content';
 import { COLLECTIONS } from '../lib/collections';
+import { hubLabel, hubUrl, nativeCopy, nativeHeading, nativeTitle } from '../lib/native';
 
 interface Props {
   surah: Surah;
@@ -30,9 +32,11 @@ const inCollections = COLLECTIONS.filter((c) => c.passages.some((p) => p.surah =
 
 const title =
   lang === 'english'
-    ? fitTitle(surahTitleFull(s), ['Read Online with English Translation & Audio', 'Read Online with Translation & Audio', 'Read Online with Translation', 'Read Online'])
-    : fitTitle(`${surahTitle(s)} with ${tr.label} Translation`, ['Read Online', 'Online']);
-const h1 = lang === 'english' ? surahTitleFull(s) : `${surahTitle(s)} with ${tr.label} Translation`;
+    ? fitTitle(surahTitleFull(s), ['English Translation, Transliteration & Audio', 'English Translation & Transliteration', 'English Translation & Audio', 'Read in English', 'Read Online'])
+    : fitTitle(`${surahTitle(s)} with ${tr.label} Translation`, [nativeHeading(s, lang), nativeTitle(s, lang), 'Read Online']);
+const h1 = lang === 'english' ? surahTitleFull(s) : `${surahTitle(s)} with ${tr.label} Translation (${nativeTitle(s, lang)})`;
+const native = lang === 'english' ? null : nativeCopy(s, lang);
+const isShort = lang === 'english' && s.ayahCount <= 30;
 const fullAudio = s.audio[0];
 
 const jsonLd = [
@@ -56,7 +60,8 @@ const jsonLd = [
   title={title}
   description={surahDescription(s, lang)}
   path={path}
-  crumbs={lang === 'english' ? [{ name: surahTitle(s), url: path }] : [{ name: surahTitle(s), url: surahUrl(s) }, { name: `${tr.label} translation`, url: path }]}
+  crumbs={lang === 'english' ? [{ name: surahTitle(s), url: path }] : [{ name: hubLabel(lang), url: hubUrl(lang) }, { name: surahTitle(s), url: path }]}
+  alternates={langs.map((l) => ({ lang: TRANSLATIONS[l].code, path: surahUrl(s, l) }))}
   jsonLd={jsonLd}
   urduFont={lang === 'urdu'}
   ogType="article"
@@ -81,9 +86,16 @@ const jsonLd = [
       next={next && { href: surahUrl(next, lang), label: 'Next', title: surahTitle(next) }}
     />
 
+    {isShort && <EnglishText surah={s} />}
+
     <section class="no-print mt-14 space-y-4">
       <h2 class="h2">About {surahTitle(s)}</h2>
-      {aboutSurah(s).map((p) => <p class="leading-relaxed">{p}</p>)}
+      {native && lang !== 'english'
+        ? <div lang={tr.code} dir={tr.dir} class="space-y-3">
+            <h3 class:list={['translation', lang, 'font-semibold']}>{nativeHeading(s, lang)}</h3>
+            {native.about.map((p) => <p class:list={['translation', lang]}>{p}</p>)}
+          </div>
+        : aboutSurah(s).map((p) => <p class="leading-relaxed">{p}</p>)}
       <Facts rows={surahFacts(s)} />
       <div class="flex flex-wrap gap-2">
         {fullAudio && <a href={fullAudio.url} download class="btn"><Icon name="download" />Download MP3</a>}
@@ -92,6 +104,13 @@ const jsonLd = [
       <p class="leading-relaxed text-muted">
         {tr.label} translation by {lang === 'urdu' ? <span data-urdu-by>{tr.translator}</span> : tr.translator}. Read the commentary on any verse – for example <a href={ayahUrl(s, 1)} class="link">{surahTitle(s)} ayah 1 tafsir</a> – from Ibn Kathir, Ma'ariful Qur'an and Tazkirul Quran.
       </p>
+      <p><a href={translitUrl(s)} class="link">{surahTitle(s)} transliteration (roman English)</a></p>
+      {s.rukuCount > 1 && (
+        <div>
+          <h3 class="mb-2 font-bold">{surahTitle(s)} by ruku</h3>
+          <ul class="flex flex-wrap gap-2">{Array.from({ length: s.rukuCount }, (_, i) => <li><a href={rukuUrl(s, i + 1)} class="btn">{i === 0 ? 'Ruku 1' : i + 1}</a></li>)}</ul>
+        </div>
+      )}
       {inCollections.length > 0 && (
         <p class="text-muted">
           {surahTitle(s)} is part of {inCollections.map((c, i) => <>{i > 0 && ', '}<a href={`/${c.slug}`} class="link">{c.short}</a></>)}.
@@ -99,6 +118,8 @@ const jsonLd = [
       )}
     </section>
 
-    <Faq title={`${surahTitle(s)}: common questions`} items={surahFaq(s, lang)} />
+    {native
+      ? <Faq title={native.faqTitle} items={native.faq} lang={tr.code} dir={tr.dir} textClass={`translation ${lang}`} />
+      : <Faq title={`${surahTitle(s)}: common questions`} items={surahFaq(s)} />}
   </div>
 </Base>

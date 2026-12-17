@@ -1,8 +1,8 @@
-// Finds ayahs by their words, in Arabic, English, Urdu or Bangla. Exact phrases come first.
+// Finds ayahs by their words, in Arabic, English, Urdu, Bangla or Hindi. Exact phrases come first.
 import { spell } from './arabic';
 import { loadPrefs } from './settings';
 
-export type SearchLang = 'arabic' | 'english' | 'urdu' | 'bangla';
+export type SearchLang = 'arabic' | 'english' | 'urdu' | 'bangla' | 'hindi';
 export interface Hit { s: number; a: number; lang: SearchLang; words: string[]; from: number; to: number } // words from..to match
 export interface Found { exact: Hit[]; other: Hit[] }
 
@@ -96,6 +96,7 @@ export async function searchText(raw: string): Promise<Found> {
   const query = (quoted?.[1] ?? raw).trim();
   const run = async (lang: SearchLang) => match(await index(lang), query, lang, !!quoted);
   if (/[ঀ-৿]/.test(query)) return run('bangla');
+  if (/[ऀ-ॿ]/.test(query)) return run('hindi');
   if (!/[؀-ۿ]/.test(query)) return run('english');
   if (/[ٹڈڑںےگچپژ]/.test(query)) return run('urdu');
   const arabic = await run('arabic');

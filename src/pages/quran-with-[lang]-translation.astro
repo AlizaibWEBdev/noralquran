@@ -1,0 +1,53 @@
+---
+// All 114 surahs in one translation language: the parent page of /surah/x/urdu and so on.
+import Base from '../layouts/Base.astro';
+import QuranRow from '../components/QuranRow.astro';
+import { SITE, TRANSLATIONS, getSurahs, popularName, surahUrl } from '../lib/quran';
+import { HUB_COPY, NATIVE_LANGS, hubLabel, hubUrl, nativeTitle } from '../lib/native';
+
+export function getStaticPaths() {
+  return NATIVE_LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props;
+const tr = TRANSLATIONS[lang];
+const copy = HUB_COPY[lang];
+const path = hubUrl(lang);
+const surahs = getSurahs();
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: hubLabel(lang),
+    url: SITE + path,
+    inLanguage: ['ar', tr.code],
+    isPartOf: { '@type': 'WebSite', name: 'Nur al-Quran', url: SITE + '/' },
+  },
+];
+---
+
+<Base
+  title={`${hubLabel(lang)} – ${copy.heading}`}
+  description={`Read the full Quran online with ${tr.label} translation by ${tr.translator}: all 114 surahs in Arabic with the ${tr.label} meaning under every ayah, audio and tafsir.`}
+  path={path}
+  crumbs={[{ name: hubLabel(lang), url: path }]}
+  jsonLd={jsonLd}
+  urduFont={lang === 'urdu'}
+>
+  <div class="wrap-wide">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">{hubLabel(lang)}</h1>
+    <div lang={tr.code} dir={tr.dir} class="mt-3 mb-6">
+      <p class:list={['translation', lang, 'font-semibold']}>{copy.heading}</p>
+      <p class:list={['translation', lang]}>{copy.intro}</p>
+    </div>
+    <ol class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+      {surahs.map((s) => (
+        <QuranRow n={s.number} href={surahUrl(s, lang)} title={`Surah ${popularName(s)}`} sub={`${nativeTitle(s, lang)} · ${s.ayahCount} ayat`} arabic={s.arabicName} ayahs={s.ayahs} />
+      ))}
+    </ol>
+    <p class="mt-10 text-muted">
+      Other translations: {NATIVE_LANGS.filter((l) => l !== lang).map((l) => <><a href={hubUrl(l)} class="link">{hubLabel(l)}</a>, </>)}<a href="/" class="link">English</a>.
+    </p>
+  </div>
+</Base>
