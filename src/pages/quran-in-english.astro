@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import QuranRow from '../components/QuranRow.astro';
+import { getSurahs, popularName, surahUrl } from '../lib/quran';
+const path = '/quran-in-english';
+const faq = [
+  { q: 'Which English translation of the Quran is this?', a: 'Saheeh International, a widely used translation in plain modern English. Words in square brackets are added by the translators to make the meaning clear.' },
+  { q: 'Can I read the Quran in English without the Arabic?', a: 'You can read the meaning in English at any time. The Quran itself is the Arabic text, so a translation explains it and does not replace it in prayer.' },
+];
+---
+<Base
+  title="Quran in English – Read All 114 Surahs with Arabic Text"
+  description="Read the Quran in English online: all 114 surahs in the Saheeh International translation, ayah by ayah with the Arabic text, transliteration, audio and tafsir."
+  path={path}
+  crumbs={[{ name: 'Quran in English', url: path }]}
+>
+  <div class="wrap-wide">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">Quran in English</h1>
+    <p class="mt-3 mb-6 max-w-prose leading-relaxed text-muted">All 114 surahs in the Saheeh International translation. Surahs open in Arabic; tap “English” at the top to see the translation under every ayah. If you cannot read Arabic yet, try the <a href="/quran-transliteration" class="link">transliteration</a>.</p>
+    <ol class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+      {getSurahs().map((s) => <QuranRow n={s.number} href={surahUrl(s)} title={`Surah ${popularName(s)}`} sub={`${s.meaning ?? s.name} · ${s.ayahCount} ayat`} arabic={s.arabicName} ayahs={s.ayahs} />)}
+    </ol>
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>

@@ -8,6 +8,7 @@ import Pager from '../components/Pager.astro';
 import ReaderBar from '../components/ReaderBar.astro';
 import ViewSwitch from '../components/ViewSwitch.astro';
 import { SITE, getSurah, getTafsir, popularName, surahUrl, ayahUrl, type Lang } from '../lib/quran';
+import { pdfOf } from '../lib/pdfs';
 import { COLLECTIONS, type Collection } from '../lib/collections';
 
 export function getStaticPaths() {
@@ -20,6 +21,7 @@ interface Props {
 
 const { collection: c } = Astro.props;
 const path = `/${c.slug}`;
+const pdf = pdfOf(c.slug);
 const passages = c.passages.map((p) => {
   const s = getSurah(p.surah);
   return { s, ayahs: s.ayahs.slice(p.from - 1, Math.min(p.to, s.ayahCount)) };
@@ -54,7 +56,7 @@ const jsonLd = [
       {!c.list && <Pager />}
 
       {tafsir.map(({ a, s, entries }) => entries.length > 0 && (
-        <section class="mt-14">
+        <section class="no-print mt-14">
           <h2 class="h2">Tafsir of {popularName(s)} {a.surah}:{a.number}</h2>
           {entries.map((t) => (
             <article class="card mt-6 p-5 sm:p-8">
@@ -69,6 +71,7 @@ const jsonLd = [
       <section class="no-print mt-14 space-y-3">
         <h2 class="h2">About {c.short}</h2>
         {c.intro.map((p) => <p class="max-w-prose leading-relaxed">{p}</p>)}
+        {pdf && <a href={pdf.url} download class="btn mr-2"><Icon name="download" />Download PDF ({pdf.size})</a>}
         <button type="button" onclick="window.print()" class="btn"><Icon name="print" />Print or save PDF</button>
       </section>
       {c.faq && <Faq title={`${c.short}: common questions`} items={c.faq} />}

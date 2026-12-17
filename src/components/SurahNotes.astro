@@ -1,0 +1,28 @@
+---
+import type { Surah } from '../lib/quran';
+import { surahTitle } from '../lib/quran';
+import { SURAH_NOTES } from '../lib/surah-notes';
+interface Props { surah: Surah }
+const { surah: s } = Astro.props;
+const n = SURAH_NOTES[s.number];
+const t = surahTitle(s);
+---
+{n && (
+  <section class="no-print mt-14 space-y-4 leading-relaxed">
+    <h2 class="h2">What is {t} about?</h2>
+    <p>{n.about}</p>
+    {(n.hadith || n.weak) && (
+      <>
+        <h2 id="benefits" class="h2 scroll-mt-20 pt-6">Benefits of {t} in the hadith</h2>
+        {n.hadith && <ul class="space-y-3">{n.hadith.map((h) => <li class="card p-4">{h.text} <span class="block text-sm text-muted">{h.ref}</span></li>)}</ul>}
+        {n.weak && <p class="text-muted">{n.weak}</p>}
+      </>
+    )}
+    {n.when && (
+      <>
+        <h2 class="h2 pt-6">When is {t} read?</h2>
+        <p>{n.when} See <a href="/when-to-read-surahs" class="link">which surahs to read and when</a>.</p>
+      </>
+    )}
+  </section>
+)}

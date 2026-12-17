@@ -117,6 +117,7 @@ const jsonLd = [
     <h2 class="mt-12 mb-3 text-lg font-bold">Popular surahs and collections</h2>
     <ul class="flex flex-wrap gap-2">
       {popular.slice(0, 6).map((s) => <li><a href={surahUrl(s)} class="btn">Surah {popularName(s)}</a></li>)}
+      {[['/when-to-read-surahs', 'Which Surah to Read When'], ['/quran-in-english', 'Quran in English'], ['/quran-transliteration', 'Quran Transliteration'], ['/13-line-quran', '13 Line Quran'], ['/15-line-quran', '15 Line Quran'], ['/juz-amma-surah-list', 'Juz Amma Surah List'], ['/quran-facts', 'Quran Facts']].map(([href, text]) => <li><a href={href} class="btn">{text}</a></li>)}
       <li><a href="/surah-list" class="btn">List of 114 Surahs</a></li>
       <li><a href="/quran-verses-about" class="btn">Verses by Subject</a></li>
       <li><a href="/prophets-in-quran" class="btn">Prophets in the Quran</a></li>

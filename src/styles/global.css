@@ -610,11 +610,17 @@ button, select, summary { cursor: pointer; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+@page { size: A4; margin: 8mm; }
+.print-only { display: none; }
 @media print {
   :root, :root.dark, :root.theme-sepia {
     --bg: #fff; --surface: #fff; --text: #000; --muted: #444; --line: #ccc; --accent: #000; --gold: #000; --page: #fff; --frame: #000; --rule: #999; --leaf: #777; --leaf-text: #000; --panel: #fff;
     --arabic-size: 1.7rem; --text-size: 0.95rem;
   }
   #site-header, #site-footer, .no-print, #player, dialog { display: none !important; }
+  .print-only { display: block; margin-top: 0.5rem; text-align: center; font-size: 0.7rem; }
   .ayah, .mushaf-page { break-inside: avoid; }
+  /* One printed Quran page to a sheet of A4. */
+  .paged #mushaf-pages { display: block; width: 140mm; margin: 0 auto; }
+  .mushaf-page:not(:last-child) { break-after: page; }
 }

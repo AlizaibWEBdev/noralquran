@@ -1,0 +1,27 @@
+---
+// The parent page of /surah/x/transliteration.
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import QuranRow from '../components/QuranRow.astro';
+import { getSurahs, popularName, translitUrl, truncate } from '../lib/quran';
+const path = '/quran-transliteration';
+const faq = [
+  { q: 'What is Quran transliteration?', a: 'It is the Arabic text written in English letters, also called roman English or roman Arabic, for people who cannot read the Arabic script yet. It shows the sound, not the meaning.' },
+  { q: 'Can I learn the Quran from transliteration only?', a: 'It helps you to follow along, but English letters cannot show every Arabic sound. Listen to the recitation on each page while you read, and learn the Arabic letters as soon as you can.' },
+];
+---
+<Base
+  title="Quran Transliteration – Read Quran in Roman English"
+  description="Read the Quran in roman English: all 114 surahs in English letters under the Arabic, with the English meaning and audio for every ayah."
+  path={path}
+  crumbs={[{ name: 'Quran transliteration', url: path }]}
+>
+  <div class="wrap-wide">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">Quran transliteration in roman English</h1>
+    <p class="mt-3 mb-6 max-w-prose leading-relaxed text-muted">Every surah in English letters under the Arabic text, with the English meaning and a recitation to follow.</p>
+    <ol class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+      {getSurahs().map((s) => <QuranRow n={s.number} href={translitUrl(s)} title={`Surah ${popularName(s)}`} sub={truncate(s.ayahs[0].transliteration, 40)} arabic={s.arabicName} ayahs={s.ayahs} />)}
+    </ol>
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>

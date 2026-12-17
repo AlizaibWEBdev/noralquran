@@ -8,7 +8,7 @@ import { COLLECTIONS, CANONICAL_OVERRIDES } from './collections';
 const LAST_CHANGED = '2026-12-17';
 
 export const SITEMAPS: Record<string, () => string[]> = {
-  pages: () => ['/', '/para', '/about', '/surah-list', '/makki-surahs', '/madani-surahs', ...NATIVE_LANGS.map(hubUrl), ...COLLECTIONS.map((c) => `/${c.slug}`), ...Array.from({ length: 30 }, (_, i) => paraUrl(i + 1)), ...Array.from({ length: 7 }, (_, i) => manzilUrl(i + 1))],
+  pages: () => ['/', '/para', '/about', '/surah-list', '/makki-surahs', '/madani-surahs', '/juz-amma-surah-list', '/quran-in-english', '/quran-transliteration', '/quran-facts', '/when-to-read-surahs', '/15-line-quran', '/13-line-quran', ...NATIVE_LANGS.map(hubUrl), ...COLLECTIONS.map((c) => `/${c.slug}`), ...Array.from({ length: 30 }, (_, i) => paraUrl(i + 1)), ...Array.from({ length: 7 }, (_, i) => manzilUrl(i + 1))],
   surahs: () => getSurahs().map((s) => surahUrl(s)),
   translations: () => getSurahs().flatMap((s) => NATIVE_LANGS.map((l) => surahUrl(s, l))),
   transliteration: () => getSurahs().map(translitUrl),

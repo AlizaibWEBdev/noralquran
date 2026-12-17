@@ -1,8 +1,10 @@
 // Data-driven copy for surah pages. Every sentence is built from facts that
 // differ per surah (position, length, paras, pages, sajda, neighbours), so no
 // two pages share boilerplate paragraphs.
+import TIMINGS from '../data/timings.json';
 import { ORDINAL, PARA_NAMES } from './names';
 import { nativeCopy } from './native';
+import { pdfOf } from './pdfs';
 import { TRANSLATIONS, getSurah, paraUrl, plural, popularName, surahTitle, surahUrl, type Lang, type Surah } from './quran';
 
 const paraLabel = (n: number) => `Para ${n} (${PARA_NAMES[n - 1].name})`;
@@ -45,7 +47,7 @@ export function aliasText(s: Surah) {
       const k = a.toLowerCase().replace(/[-']/g, '');
       return !seen.has(k) && seen.add(k);
     })
-    .slice(0, 4);
+    .slice(0, 6);
 }
 
 export function paraText(s: Surah) {
@@ -58,7 +60,7 @@ export function surahDescription(s: Surah, lang: Lang) {
   const t = TRANSLATIONS[lang];
   const base = `${surahTitle(s)} (${s.arabicName}) is the ${ORDINAL(s.number)} surah of the Quran, a ${s.revelation} surah with ${s.ayahCount} ayat.`;
   return lang === 'english'
-    ? `Read ${surahTitle(s)} online in Arabic with English translation, transliteration and audio. ${base}`
+    ? `Read ${surahTitle(s)} online in Arabic with English translation, transliteration and audio${pdfOf(`surah-${s.slug}`) ? ', or download the PDF' : ''}. ${base}`
     : `Read ${surahTitle(s)} in Arabic with ${t.label} translation${lang === 'bangla' ? ' and meaning' : ' (tarjuma)'} under every ayah, audio and tafsir. ${nativeCopy(s, lang).facts}`;
 }
 
@@ -88,11 +90,19 @@ export function aboutSurah(s: Surah): string[] {
   return [p1, p2];
 }
 
+// How long the five recitations on the site last, from the start of their last ayah and the average ayah before it.
+function minutes(s: Surah): string {
+  const lasts = (TIMINGS as number[][][])[s.number - 1].map((starts) => (starts[starts.length - 1] * s.ayahCount) / (s.ayahCount - 1) / 60);
+  const [lo, hi] = [Math.round(Math.min(...lasts)), Math.round(Math.max(...lasts))];
+  return hi <= 1 ? 'about a minute' : lo === hi ? `about ${lo} minutes` : `about ${Math.max(lo, 1)} to ${hi} minutes`;
+}
+
 export function surahFaq(s: Surah) {
   const t = surahTitle(s);
   const items = [
     { q: `How many ayat are in ${t}?`, a: `${t} has ${plural(s.ayahCount, 'ayah')} (verses) and ${plural(s.rukuCount, 'ruku')}.` },
     { q: `Is ${t} Makki or Madani?`, a: `${t} is a ${s.revelation} surah, ${s.revelation === 'Makki' ? 'revealed in Makkah' : 'revealed in Madinah'}.` },
+    { q: `How long does it take to read ${t}?`, a: `The recitations on this site take ${minutes(s)}, depending on the reciter. Reading quietly at your own pace can be faster.` },
     { q: `In which para is ${t}?`, a: `${paraText(s)}. ${t} is the ${ORDINAL(s.number)} surah of the Quran.` },
   ];
   if (s.meaning) {

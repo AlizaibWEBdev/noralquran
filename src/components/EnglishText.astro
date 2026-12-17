@@ -10,7 +10,7 @@ const parts = [
 ];
 ---
 {parts.map((p) => (
-  <section id={p.id} class:list={['mt-14 scroll-mt-20', p.cls]}>
+  <section id={p.id} class:list={['no-print mt-14 scroll-mt-20', p.cls]}>
     <h2 class="h2">{p.title}</h2>
     <p class="mt-1 text-sm text-muted">{p.note}</p>
     <ol class="card mt-4 list-inside list-decimal space-y-3 p-5 leading-relaxed">

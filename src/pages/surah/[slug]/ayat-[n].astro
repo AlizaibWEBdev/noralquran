@@ -29,7 +29,7 @@ const indexable = isAyahIndexable(s.number, a.number) && canonical === path;
 const prev = a.number > 1 ? { s, n: a.number - 1 } : s.number > 1 ? { s: getSurah(s.number - 1), n: getSurah(s.number - 1).ayahCount } : null;
 const next = a.number < s.ayahCount ? { s, n: a.number + 1 } : s.number < 114 ? { s: getSurah(s.number + 1), n: 1 } : null;
 
-const title = fitTitle(`${surahTitle(s)} Ayat ${a.number} (${key})`, ['Urdu & English Translation, Tafsir', 'Translation, Tafsir & Audio', 'Translation & Tafsir', 'Tafsir']);
+const title = fitTitle(`${surahTitle(s)} Ayat ${a.number} (Quran ${key})`, ['Urdu, English & Tafsir', 'Translation & Tafsir', 'Tafsir']);
 const description = `${surahTitle(s)} ayah ${a.number}: "${truncate(a.english, 110)}" Read ${key} in Arabic with English, Urdu, Bangla and Hindi translation, transliteration and tafsir.`;
 const topics = topicsOfAyah(s.number, a.number);
 const ruku = s.ayahs.slice(0, a.number - 1).filter((x) => x.rukuEnd).length + 1;

@@ -9,11 +9,13 @@ import Icon from './Icon.astro';
 import MushafPages from './MushafPages.astro';
 import Opening from './Opening.astro';
 import PrevNext from './PrevNext.astro';
+import SurahNotes from './SurahNotes.astro';
 import Pager from './Pager.astro';
 import ReaderBar from './ReaderBar.astro';
 import ViewSwitch from './ViewSwitch.astro';
 import { SITE, TRANSLATIONS, fitTitle, getSurah, surahTitle, surahTitleFull, surahUrl, ayahUrl, rukuUrl, translitUrl, truncate, type Lang, type Surah } from '../lib/quran';
 import { aboutSurah, surahDescription, surahFacts, surahFaq } from '../lib/content';
+import { pdfOf } from '../lib/pdfs';
 import { COLLECTIONS } from '../lib/collections';
 import { hubLabel, hubUrl, nativeCopy, nativeHeading, nativeTitle } from '../lib/native';
 
@@ -30,9 +32,12 @@ const next = s.number < 114 ? getSurah(s.number + 1) : null;
 const langs = Object.keys(TRANSLATIONS) as Lang[];
 const inCollections = COLLECTIONS.filter((c) => c.passages.some((p) => p.surah === s.number));
 
+const pdf = pdfOf(`surah-${s.slug}`);
 const title =
   lang === 'english'
-    ? fitTitle(surahTitleFull(s), ['English Translation, Transliteration & Audio', 'English Translation & Transliteration', 'English Translation & Audio', 'Read in English', 'Read Online'])
+    ? pdf
+      ? fitTitle(`${surahTitle(s)} Read Online`, ['PDF, English Translation & Audio', 'PDF & English Translation'])
+      : fitTitle(`${surahTitle(s)} Read Online`, ['English Translation, Transliteration', 'English Translation & Audio', 'English Translation'])
     : fitTitle(`${surahTitle(s)} with ${tr.label} Translation`, [nativeHeading(s, lang), nativeTitle(s, lang), 'Read Online']);
 const h1 = lang === 'english' ? surahTitleFull(s) : `${surahTitle(s)} with ${tr.label} Translation (${nativeTitle(s, lang)})`;
 const native = lang === 'english' ? null : nativeCopy(s, lang);
@@ -67,12 +72,13 @@ const jsonLd = [
   ogType="article"
   reader
 >
-  <ReaderBar title={surahTitle(s)} rest={h1.slice(surahTitle(s).length)} />
+  <ReaderBar title={surahTitle(s)} rest={`${h1.slice(surahTitle(s).length)}, surah ${s.number} of the Quran`} />
   <div class="wrap">
     <ViewSwitch items={langs.map((l) => ({ label: TRANSLATIONS[l].label, href: surahUrl(s, l), current: l === lang, prefix: `${surahTitle(s)} in` }))} />
     {lang === 'urdu' && <button type="button" data-open="settings" data-at="urdu-choice" class="list-only no-print icon-btn mx-auto mt-2 flex" title="Change the Urdu translation"><span data-urdu-name>Kanzul Iman</span><Icon name="down" class="h-4 w-4" /></button>}
     <a id="resume" hidden class="btn no-print mt-2 w-full"></a>
     <MushafPages surahs={[s]} />
+    <p class="print-only">{surahTitle(s)} · nural-quran.com · IndoPak font by Ayman Siddiqui for QuranWBW.com and Quran.com</p>
     <div>
       <Opening surah={s} />
       <div class="ayah-list mt-2" data-surah-name={s.arabicName}>
@@ -86,6 +92,7 @@ const jsonLd = [
       next={next && { href: surahUrl(next, lang), label: 'Next', title: surahTitle(next) }}
     />
 
+    {lang === 'english' && <SurahNotes surah={s} />}
     {isShort && <EnglishText surah={s} />}
 
     <section class="no-print mt-14 space-y-4">
@@ -98,6 +105,7 @@ const jsonLd = [
         : aboutSurah(s).map((p) => <p class="leading-relaxed">{p}</p>)}
       <Facts rows={surahFacts(s)} />
       <div class="flex flex-wrap gap-2">
+        {pdf && <a href={pdf.url} download class="btn"><Icon name="download" />Download PDF ({pdf.size})</a>}
         {fullAudio && <a href={fullAudio.url} download class="btn"><Icon name="download" />Download MP3</a>}
         <button type="button" onclick="window.print()" class="btn"><Icon name="print" />Print or save PDF</button>
       </div>

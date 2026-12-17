@@ -1,0 +1,42 @@
+---
+// The site already lays out the 15- and 13-line prints; these pages open the paras in one of them.
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { getParas, paraUrl } from '../lib/quran';
+export function getStaticPaths() {
+  return [
+    { params: { lines: '15' }, props: { pages: 610, other: '13', note: 'It is a common layout for hifz, because every page ends with the end of an ayah.' } },
+    { params: { lines: '13' }, props: { pages: 847, other: '15', note: 'With fewer lines on a page the letters are larger, which makes it easier to read for children and older readers.' } },
+  ];
+}
+const { lines } = Astro.params;
+const { pages, other, note } = Astro.props;
+const path = `/${lines}-line-quran`;
+const faq = [
+  { q: `How many pages does the ${lines} line Quran have?`, a: `${pages} pages in the layout used on this site.` },
+  { q: 'How do I change the number of lines?', a: 'Open the reading settings on any surah or para and choose 15 lines or 13 lines. Your choice is remembered on this device.' },
+];
+---
+<Base
+  title={`${lines} Line Quran – Read Online in IndoPak Script, 30 Paras`}
+  description={`Read the ${lines} line Quran online in the IndoPak script, laid out page by page as in print: ${pages} pages in 30 paras, with audio and tajweed colours.`}
+  path={path}
+  crumbs={[{ name: `${lines} line Quran`, url: path }]}
+>
+  <div class="wrap-wide">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">{lines} line Quran in IndoPak script</h1>
+    <p class="mt-3 mb-6 max-w-prose leading-relaxed text-muted">Every page has {lines} lines, with each line starting and ending on the same word as in the printed copy. {note} Choose a para to open it in this layout, or see the <a href={`/${other}-line-quran`} class="link">{other} line Quran</a>.</p>
+    <ol class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+      {getParas().map((p) => (
+        <li><a href={paraUrl(p.number)} data-lines={lines} class="card block p-4 hover:border-accent"><span class="block font-bold">Para {p.number}</span><span class="block truncate text-sm text-muted">{p.name}</span></a></li>
+      ))}
+    </ol>
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>
+<script>
+  import { savePrefs } from '../scripts/settings';
+  document.querySelectorAll<HTMLElement>('[data-lines]').forEach((a) =>
+    a.addEventListener('click', () => savePrefs({ layout: a.dataset.lines === '13' ? '13' : undefined, font: undefined, pageSize: undefined })),
+  );
+</script>

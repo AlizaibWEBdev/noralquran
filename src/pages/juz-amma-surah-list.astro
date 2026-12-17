@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import SurahTable from '../components/SurahTable.astro';
+import { getSurahs } from '../lib/quran';
+const path = '/juz-amma-surah-list';
+const surahs = getSurahs().filter((s) => s.number >= 78);
+const ayat = surahs.reduce((n, s) => n + s.ayahCount, 0);
+const faq = [
+  { q: 'How many surahs are in the 30th para?', a: `${surahs.length} surahs, from Surah Naba (78) to Surah Nas (114), with ${ayat} ayat.` },
+  { q: 'Why is the 30th para called Juz Amma?', a: 'After its first words, "Amma yatasaaloon", the opening of Surah Naba.' },
+  { q: 'Which surahs of Juz Amma are easiest to memorise?', a: 'Most people begin from the end, with Surah Nas, Falaq, Ikhlas, Kawthar and Asr, which have between 3 and 6 ayat.' },
+];
+---
+<Base
+  title="Juz Amma Surah List – 37 Surahs of the 30th Para (Juz 30)"
+  description="List of the 37 surahs in Juz Amma, the 30th para of the Quran, from Surah Naba to Surah Nas, with Arabic and Urdu names, meaning and number of ayat."
+  path={path}
+  crumbs={[{ name: 'Surah list', url: '/surah-list' }, { name: 'Juz Amma', url: path }]}
+>
+  <div class="wrap-wide">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">Juz Amma surah list (30th para)</h1>
+    <p class="mt-3 max-w-prose leading-relaxed text-muted">The short surahs at the end of the Quran, the ones most often learned for prayer. Read them together in <a href="/para/30" class="link">Para 30</a>.</p>
+    <SurahTable surahs={surahs} />
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>

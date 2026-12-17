@@ -1,0 +1,66 @@
+---
+// Answers "which surah to read on Friday / before sleeping / for protection", from hadith checked against their collections.
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { getSurah, surahTitle, surahUrl } from '../lib/quran';
+const path = '/when-to-read-surahs';
+const s = (n: number) => ({ text: surahTitle(getSurah(n)), href: surahUrl(getSurah(n)) });
+const KURSI = { text: 'Ayatul Kursi', href: '/ayatul-kursi' };
+const LAST2 = { text: 'Last 2 ayat of Baqarah', href: '/last-2-ayat-baqarah' };
+const QULS = { text: 'Surah Ikhlas, Falaq and Nas (3 Qul)', href: '/3-qul' };
+const times = [
+  { id: 'friday', h: 'Which surah to read on Friday', rows: [
+    { l: s(18), t: 'Read during the day or the night before. Narrations in al-Hakim and al-Bayhaqi speak of a light for its reader; scholars differ on their grading. Friday runs from sunset on Thursday to sunset on Friday.', r: '' },
+    { l: s(32), t: 'With Surah Insan in the Fajr prayer on Friday.', r: 'Sahih al-Bukhari 891' },
+    { l: s(62), t: 'With Surah Munafiqun in the Friday prayer.', r: 'Sahih Muslim 877' },
+    { l: s(87), t: 'With Surah Ghashiyah in the Friday prayer and the two Eid prayers.', r: 'Sahih Muslim 878' },
+  ] },
+  { id: 'sleep', h: 'Which surah to read before sleeping', rows: [
+    { l: KURSI, t: 'Whoever recites it on going to bed has a guardian from Allah until morning.', r: 'Sahih al-Bukhari 5010' },
+    { l: LAST2, t: 'They suffice the one who recites them at night.', r: 'Sahih al-Bukhari 5009' },
+    { l: QULS, t: 'The Prophet ﷺ recited them, blew into his hands and wiped them over his body, three times.', r: 'Sahih al-Bukhari 5017' },
+    { l: s(67), t: 'The surah of thirty ayat that intercedes for its reader. Reading it at night is the common practice.', r: 'Jami at-Tirmidhi 2891' },
+  ] },
+  { id: 'morning', h: 'Which surah to read in the morning and evening', rows: [
+    { l: QULS, t: 'Three times in the morning and three times in the evening; they suffice in every way.', r: 'Sunan Abi Dawud 5082' },
+  ] },
+  { id: 'protection', h: 'Which surahs to read for protection', rows: [
+    { l: QULS, t: 'Falaq and Nas ask for protection from every evil; nothing like them had been seen before.', r: 'Sahih Muslim 814' },
+    { l: s(2), t: 'Shaytan runs away from a house in which it is recited.', r: 'Sahih Muslim 780' },
+    { l: { text: 'Manzil', href: '/manzil' }, t: 'A collection of verses put together by later scholars and widely read for protection.', r: '' },
+  ] },
+  { id: 'prayer', h: 'Which surah to read in prayer', rows: [
+    { l: s(1), t: 'In every rakat.', r: 'Sahih al-Bukhari 756' },
+    { l: s(109), t: 'With Surah Ikhlas in the two sunnah rakats of Fajr.', r: 'Sahih Muslim 726' },
+    { l: { text: 'Last 10 surahs', href: '/last-10-surahs' }, t: 'Short surahs that are easy to learn and can be read after Al-Fatiha in any prayer.', r: '' },
+  ] },
+];
+const faq = [
+  { q: 'Which surah should be read after each of the five prayers?', a: 'Lists that give one surah to each prayer, such as Yaseen after Fajr or Waqiah after Maghrib, are a practice of later teachers and not an instruction from a known authentic hadith. You may read any surah at any time.' },
+  { q: 'Do surahs have to be read 3, 7, 41 or 100 times?', a: 'Only a few counts come from hadith, such as three times for Ikhlas, Falaq and Nas in the morning, the evening and before sleeping. Counts such as 41 times for Yaseen or Muzammil come from later practice.' },
+  { q: 'Can I read a surah without wudu?', a: 'The four schools of law allow reciting from memory without wudu and require wudu to touch the printed Quran. Many scholars today do not treat a phone screen as a printed Quran. Wudu is recommended in every case.' },
+  { q: 'Can women read the Quran during their period?', a: 'Scholars differ. The Hanafi, Shafi\'i and Hanbali schools generally do not allow reciting the Quran during menstruation, while the Maliki school allows it. Duas and listening are allowed by all. Ask a scholar you trust about your situation.' },
+  { q: 'Is it compulsory to read Surah Kahf on Friday?', a: 'No. It is recommended, not obligatory.' },
+];
+---
+<Base
+  title="Which Surah to Read and When – Friday, Night, Protection"
+  description="Which surahs to read on Friday, before sleeping, in the morning and evening, in prayer and for protection, with the hadith behind each and what is only later practice."
+  path={path}
+  crumbs={[{ name: 'When to read surahs', url: path }]}
+>
+  <div class="wrap">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">Which surah to read and when</h1>
+    <p class="mt-3 leading-relaxed text-muted">The whole Quran can be read at any time. These are the times that the hadith collections mention, with their references.</p>
+    <nav class="mt-4 flex flex-wrap gap-2" aria-label="On this page">{times.map((t) => <a href={`#${t.id}`} class="btn">{{ friday: 'Friday', sleep: 'Before sleeping', morning: 'Morning and evening', protection: 'Protection', prayer: 'In prayer' }[t.id]}</a>)}</nav>
+    {times.map((t) => (
+      <section id={t.id} class="mt-10 scroll-mt-20">
+        <h2 class="h2">{t.h}</h2>
+        <ul class="mt-4 space-y-3">
+          {t.rows.map((r) => <li class="card p-4 leading-relaxed"><a href={r.l.href} class="link font-bold">{r.l.text}</a><span class="block">{r.t}</span>{r.r && <span class="block text-sm text-muted">{r.r}</span>}</li>)}
+        </ul>
+      </section>
+    ))}
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>

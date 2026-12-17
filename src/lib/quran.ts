@@ -267,11 +267,14 @@ export function ownedTafsirWords(tafsir: TafsirEntry[]) {
 
 const indexable = new Map<string, boolean>();
 
+// Verses people search for by number ("quran 60 8", "quran 94 6") are indexed whatever their commentary.
+const SEARCHED = new Set('3:160 5:43 5:47 13:28 19:68 23:5 31:18 55:56 60:8 61:6 66:12 67:3 67:13 78:8 78:33 81:26 93:4 93:7 94:6'.split(' '));
+
 // Used by both the ayah page (robots meta) and the sitemap, so they always agree.
 export function isAyahIndexable(surah: number, ayah: number) {
   const key = `${surah}:${ayah}`;
   if (!indexable.has(key)) {
-    indexable.set(key, ownedTafsirWords(getTafsir(surah, ayah)) >= MIN_OWNED_TAFSIR_WORDS);
+    indexable.set(key, SEARCHED.has(key) || ownedTafsirWords(getTafsir(surah, ayah)) >= MIN_OWNED_TAFSIR_WORDS);
   }
   return indexable.get(key)!;
 }

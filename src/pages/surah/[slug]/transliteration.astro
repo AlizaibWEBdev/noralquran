@@ -36,7 +36,7 @@ const jsonLd = [{
   title={fitTitle(`${t} Transliteration`, ['Read in Roman English with Audio', 'Read in Roman English', 'Roman English'])}
   description={`Read ${t} in English letters (roman English) under the Arabic, with the meaning and audio for all ${s.ayahCount} ayat. Begins: "${truncate(s.ayahs[0].transliteration, 70)}"`}
   path={path}
-  crumbs={[{ name: t, url: surahUrl(s) }, { name: 'Transliteration', url: path }]}
+  crumbs={[{ name: 'Quran transliteration', url: '/quran-transliteration' }, { name: t, url: path }]}
   jsonLd={jsonLd}
   reader
   ogType="article"

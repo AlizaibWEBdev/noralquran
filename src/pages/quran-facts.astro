@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { getParas, getSurahs, popularName } from '../lib/quran';
+const path = '/quran-facts';
+const surahs = getSurahs();
+const ayahs = surahs.flatMap((s) => s.ayahs);
+const makki = surahs.filter((s) => s.revelation === 'Makki').length;
+const longest = [...surahs].sort((a, b) => b.ayahCount - a.ayahCount)[0];
+const longestAyah = [...ayahs].sort((a, b) => b.arabic.length - a.arabic.length)[0];
+const rukus = surahs.reduce((n, s) => n + s.rukuCount, 0);
+const facts = [
+  { q: 'How many surahs are in the Quran?', a: `114 surahs: ${makki} Makki and ${114 - makki} Madani.`, href: '/surah-list', link: 'List of 114 surahs' },
+  { q: 'How many ayat are in the Quran?', a: `${ayahs.length.toLocaleString('en')} ayat in the Kufan count, which most printed copies follow. The text is the same everywhere; other counts divide some verses differently. The figure 6,666 is often repeated but does not match any printed copy.`, href: '/surah-list', link: 'Ayat in each surah' },
+  { q: 'How many paras (juz) are in the Quran?', a: `${getParas().length} paras, so that reading one a day completes the Quran in a month.`, href: '/para', link: 'All 30 paras' },
+  { q: 'How many rukus are in the Quran?', a: `${rukus} rukus in the IndoPak copies used in Pakistan, India and Bangladesh. Some lists give 540.`, href: '/surah/baqarah/ruku-1', link: 'Read by ruku' },
+  { q: 'How many manzils are in the Quran?', a: '7 manzils, for completing the Quran in a week.', href: '/manzil/1', link: 'Manzil 1' },
+  { q: 'How many pages are in the Quran?', a: 'The Madinah mushaf has 604 pages. On this site the 15-line IndoPak Quran has 610 pages and the 13-line one 847.', href: '/13-line-quran', link: '13 line Quran' },
+  { q: 'How many sajdahs are in the Quran?', a: 'Printed copies mark 15 places. The Hanafi and Shafi\'i schools each count 14.', href: '/sajdah-ayat', link: 'All ayat of sajdah' },
+  { q: 'Which is the longest surah in the Quran?', a: `Surah ${popularName(longest)}, with ${longest.ayahCount} ayat.`, href: '/surah/baqarah', link: 'Surah Baqarah' },
+  { q: 'Which is the shortest surah in the Quran?', a: 'Surah Kawthar, with 3 short ayat.', href: '/surah/kawthar', link: 'Surah Kawthar' },
+  { q: 'Which is the longest ayah in the Quran?', a: `Surah Baqarah ayah ${longestAyah.number}, the verse on writing down debts.`, href: `/surah/baqarah/ayat-${longestAyah.number}`, link: `Read 2:${longestAyah.number}` },
+  { q: 'Which surah does not begin with Bismillah?', a: 'Surah Tawbah. Bismillah still occurs 114 times in the Quran, because it is also inside Surah Naml, ayah 30.', href: '/surah/tawbah', link: 'Surah Tawbah' },
+  { q: 'How many prophets are named in the Quran?', a: '25 prophets are named.', href: '/prophets-in-quran', link: 'Prophets in the Quran' },
+];
+if (longestAyah.surah !== 2) throw new Error('quran-facts: the longest ayah should be in Al-Baqarah');
+---
+<Base
+  title="Quran Facts – How Many Surahs, Ayat, Rukus, Pages & Sajdahs"
+  description={`The Quran in numbers: 114 surahs, ${ayahs.length.toLocaleString('en')} ayat, 30 paras, ${rukus} rukus, 7 manzils and 15 marked sajdahs, with the longest and shortest surah.`}
+  path={path}
+  crumbs={[{ name: 'Quran facts', url: path }]}
+>
+  <div class="wrap">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">The Quran in numbers</h1>
+    <div class="mt-6 space-y-8">
+      {facts.map((f) => (
+        <section>
+          <h2 class="text-lg font-bold">{f.q}</h2>
+          <p class="mt-1 leading-relaxed">{f.a} <a href={f.href} class="link">{f.link}</a></p>
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>
