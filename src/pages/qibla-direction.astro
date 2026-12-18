@@ -1,0 +1,189 @@
+---
+// Qibla finder: the great-circle direction to the Kaaba from the reader's location or a city, with a live compass on phones.
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { SITE } from '../lib/quran';
+
+const KAABA = { lat: 21.422487, lon: 39.826206 };
+const rad = (d: number) => (d * Math.PI) / 180;
+const qibla = (lat: number, lon: number) => {
+  const [p1, p2, dl] = [rad(lat), rad(KAABA.lat), rad(KAABA.lon - lon)];
+  const deg = (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) * 180) / Math.PI;
+  return (deg + 360) % 360;
+};
+const km = (lat: number, lon: number) => {
+  const [p1, p2] = [rad(lat), rad(KAABA.lat)];
+  const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(rad(KAABA.lon - lon) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+};
+const POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+const point = (d: number) => POINTS[Math.round(d / 22.5) % 16];
+const cities: [string, number, number][] = [
+  ['New York', 40.7128, -74.006], ['Los Angeles', 34.0522, -118.2437], ['Chicago', 41.8781, -87.6298], ['Houston', 29.7604, -95.3698],
+  ['Dallas', 32.7767, -96.797], ['Washington, DC', 38.9072, -77.0369], ['Detroit', 42.3314, -83.0458], ['Atlanta', 33.749, -84.388],
+  ['Philadelphia', 39.9526, -75.1652], ['Minneapolis', 44.9778, -93.265], ['Phoenix', 33.4484, -112.074], ['Miami', 25.7617, -80.1918],
+  ['San Francisco', 37.7749, -122.4194], ['Seattle', 47.6062, -122.3321], ['Toronto', 43.6532, -79.3832], ['London', 51.5074, -0.1278],
+];
+const rows = cities.map(([name, lat, lon]) => ({ name, deg: qibla(lat, lon), miles: Math.round(km(lat, lon) * 0.621371 / 10) * 10 }));
+const ny = rows[0];
+const faq = [
+  { q: 'What direction is the Qibla in the USA?', a: `North-east from almost everywhere in the United States: about ${Math.round(ny.deg)}° from north in New York and ${Math.round(rows[1].deg)}° in Los Angeles. The table above gives more cities.` },
+  { q: 'Why is the Qibla north-east from America and not south-east?', a: 'Makkah is south-east of the US on a flat map, but the Earth is round, and the shortest path to the Kaaba from North America runs north-east, over the Atlantic. Most scholars and Islamic organisations in North America follow the shortest path, which this finder uses. A few communities still pray south-east, following the straight line on a flat map.' },
+  { q: 'How accurate is the phone compass?', a: 'Phone compasses can be off by several degrees, especially near metal, magnets or electrical equipment. Hold the phone flat, away from such things, and if your phone asks, move it in a figure eight to calibrate. Facing the general direction of the Qibla is enough for a valid prayer when the exact direction is not known.' },
+  { q: 'Is the Qibla measured from true north or magnetic north?', a: 'The degrees here are from true north. A magnetic compass points to magnetic north, which in parts of the US is more than 10° away from true north, so with a separate compass add or subtract your local magnetic declination. The live compass depends on how your phone reports direction, so check it against a known landmark when you can.' },
+  { q: 'Is my location saved?', a: 'No. It is used in your browser to work out the direction and is not sent to us. A city search sends only the name you type to the open-meteo.com place search.' },
+];
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Qibla Direction Finder', url: `${SITE}/qibla-direction`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }];
+---
+<Base
+  title="Qibla Direction Finder – Online Qibla Compass From Your Location"
+  description="Find the Qibla direction from where you are: use your location or search a city to get the exact direction to the Kaaba in degrees, with a live compass on your phone."
+  path="/qibla-direction"
+  crumbs={[{ name: 'Tools', url: '/tools' }, { name: 'Qibla direction', url: '/qibla-direction' }]}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">Qibla Direction Finder</h1>
+    <p class="mt-3 leading-relaxed text-muted">Find the direction of the Kaaba in Makkah from where you are. On a phone, the compass turns as you turn.</p>
+
+    <div class="card mt-6 grid gap-4 p-4">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="q-locate" class="btn btn-primary">Use my location</button>
+        <form id="q-search" class="flex min-w-0 flex-1 gap-2">
+          <input id="q-city" type="search" placeholder="Or type a city" autocomplete="off" class="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-2" aria-label="City" />
+          <button class="btn">Search</button>
+        </form>
+      </div>
+      <ul id="q-results" class="grid gap-1" hidden></ul>
+      <p id="q-status" class="text-sm text-muted" aria-live="polite"></p>
+      <div id="q-out" class="grid items-center gap-6 sm:grid-cols-2" hidden>
+        <svg id="q-compass" viewBox="-110 -110 220 220" class="mx-auto w-64 max-w-full" role="img" aria-label="Compass pointing to the Qibla">
+          <g id="q-dial">
+            <circle r="100" fill="var(--surface)" stroke="var(--line)" stroke-width="2" />
+            {Array.from({ length: 72 }, (_, i) => <line x1="0" y1={i % 18 ? -94 : -88} x2="0" y2="-100" stroke="var(--line)" stroke-width={i % 18 ? 1 : 2} transform={`rotate(${i * 5})`} />)}
+            {['N', 'E', 'S', 'W'].map((t, i) => <text x="0" y="-70" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700" fill={t === 'N' ? '#c0392b' : 'currentColor'} transform={`rotate(${i * 90}) `}>{t}</text>)}
+            <g id="q-needle">
+              <line x1="0" y1="0" x2="0" y2="-78" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" />
+              <rect x="-9" y="-98" width="18" height="18" rx="2" fill="#111" stroke="#c9a227" stroke-width="2" />
+            </g>
+            <circle r="5" fill="var(--accent)" />
+          </g>
+        </svg>
+        <div>
+          <p class="text-sm text-muted" id="q-place"></p>
+          <p class="text-4xl font-bold text-accent"><span id="q-deg"></span>°</p>
+          <p id="q-dir" class="font-medium"></p>
+          <p id="q-dist" class="mt-1 text-sm text-muted"></p>
+          <p id="q-facing" class="mt-3 font-bold" aria-live="polite"></p>
+          <button type="button" id="q-compass-btn" class="btn mt-3" hidden>Start live compass</button>
+          <p id="q-compass-note" class="mt-2 text-sm text-muted">Without a compass, the dial shows north at the top: stand facing north and turn to the arrow.</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="mt-12">
+      <h2 class="h2">Qibla direction from US cities</h2>
+      <p class="mt-3 leading-relaxed">Degrees clockwise from true north, along the shortest path to the Kaaba.</p>
+      <table class="mt-4 w-full text-sm">
+        <thead><tr class="text-left text-muted"><th class="py-2">City</th><th>Qibla</th><th class="text-right">Distance to Makkah</th></tr></thead>
+        <tbody>{rows.map((r) => <tr class="border-t border-line"><td class="py-2">{r.name}</td><td>{r.deg.toFixed(1)}° {point(r.deg)}</td><td class="text-right">{r.miles.toLocaleString('en-US')} miles</td></tr>)}</tbody>
+      </table>
+    </section>
+    <section class="mt-12">
+      <h2 class="h2">How the direction is worked out</h2>
+      <p class="mt-3 leading-relaxed">Allah says: "So turn your face toward al-Masjid al-Haram. And wherever you are, turn your faces toward it" (<a href="/surah/baqarah/ayat-144" class="link">Quran 2:144</a>). The finder takes your latitude and longitude and works out the great-circle direction to the Kaaba (21.4225° N, 39.8262° E), the same method used by most mosques and Islamic apps.</p>
+    </section>
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>
+<script>
+  const KAABA = [21.422487, 39.826206];
+  const $ = (id: string) => document.getElementById(id)!;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const POINTS = ['north', 'north-north-east', 'north-east', 'east-north-east', 'east', 'east-south-east', 'south-east', 'south-south-east', 'south', 'south-south-west', 'south-west', 'west-south-west', 'west', 'west-north-west', 'north-west', 'north-north-west'];
+  let target = 0;
+  let heading: number | null = null;
+  let buzzed = false;
+
+  function show(lat: number, lon: number, place: string) {
+    const [p1, p2, dl] = [rad(lat), rad(KAABA[0]), rad(KAABA[1] - lon)];
+    target = ((Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) * 180) / Math.PI + 360) % 360;
+    const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+    const km = 2 * 6371 * Math.asin(Math.sqrt(h));
+    $('q-out').hidden = false;
+    $('q-place').textContent = place;
+    $('q-deg').textContent = target.toFixed(1);
+    $('q-dir').textContent = `from north, towards the ${POINTS[Math.round(target / 22.5) % 16]}`;
+    $('q-dist').textContent = `${Math.round(km).toLocaleString()} km (${Math.round(km * 0.621371).toLocaleString()} miles) to the Kaaba`;
+    $('q-compass-btn').hidden = !('DeviceOrientationEvent' in window) || !matchMedia('(pointer: coarse)').matches;
+    draw();
+  }
+  function draw() {
+    $('q-needle').setAttribute('transform', `rotate(${target})`);
+    $('q-dial').setAttribute('transform', `rotate(${heading == null ? 0 : -heading})`);
+    if (heading == null) return;
+    const off = ((target - heading + 540) % 360) - 180;
+    const facing = Math.abs(off) < 5;
+    $('q-facing').textContent = facing ? 'You are facing the Qibla' : `Turn ${off > 0 ? 'right' : 'left'} ${Math.round(Math.abs(off))}°`;
+    if (facing && !buzzed) navigator.vibrate?.(150);
+    buzzed = facing;
+  }
+
+  $('q-locate').addEventListener('click', () => {
+    $('q-status').textContent = 'Finding your location…';
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        $('q-status').textContent = '';
+        show(p.coords.latitude, p.coords.longitude, `Your location (${p.coords.latitude.toFixed(3)}, ${p.coords.longitude.toFixed(3)})`);
+      },
+      () => ($('q-status').textContent = 'Location is off or blocked. Type your city instead.'),
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
+  });
+  $('q-search').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = ($('q-city') as HTMLInputElement).value.trim();
+    if (!name) return;
+    $('q-status').textContent = 'Searching…';
+    const list = $('q-results');
+    try {
+      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=6&language=en&format=json`).then((r) => r.json());
+      const found = (r.results || []) as { name: string; admin1?: string; country?: string; latitude: number; longitude: number }[];
+      $('q-status').textContent = found.length ? '' : 'No place found with that name.';
+      list.innerHTML = '';
+      found.forEach((c) => {
+        const label = [c.name, c.admin1, c.country].filter(Boolean).join(', ');
+        const b = Object.assign(document.createElement('button'), { type: 'button', className: 'w-full rounded-lg px-3 py-2 text-left hover:bg-soft', textContent: label });
+        b.addEventListener('click', () => {
+          list.hidden = true;
+          show(c.latitude, c.longitude, label);
+        });
+        const li = document.createElement('li');
+        li.append(b);
+        list.append(li);
+      });
+      list.hidden = !found.length;
+      if (found.length === 1) (list.querySelector('button') as HTMLButtonElement).click();
+    } catch {
+      $('q-status').textContent = 'The city search is not available right now. Try "Use my location".';
+    }
+  });
+  $('q-compass-btn').addEventListener('click', async () => {
+    const DOE = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    if (DOE.requestPermission && (await DOE.requestPermission().catch(() => 'denied')) !== 'granted') {
+      $('q-compass-note').textContent = 'Compass access was not allowed.';
+      return;
+    }
+    const onTurn = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
+      const h = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null);
+      if (h == null) return;
+      heading = (h + (screen.orientation?.angle || 0)) % 360;
+      $('q-compass-note').textContent = 'Hold the phone flat. Turn until the arrow points to the top.';
+      draw();
+    };
+    addEventListener('deviceorientationabsolute', onTurn as EventListener);
+    addEventListener('deviceorientation', onTurn as EventListener);
+    $('q-compass-btn').hidden = true;
+    setTimeout(() => heading == null && ($('q-compass-note').textContent = 'This device has no compass. Use the degrees with a separate compass.'), 3000);
+  });
+</script>

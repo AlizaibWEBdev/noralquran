@@ -1,0 +1,132 @@
+---
+// Hijri <-> Gregorian converter on the Umm al-Qura calendar (built into browsers), with the year's Islamic dates worked out at build time.
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { SITE } from '../lib/quran';
+
+const MONTHS = ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhul Qadah', 'Dhul Hijjah'];
+const hijriOf = (d: Date) => {
+  const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }).formatToParts(d);
+  const n = (t: string) => parseInt(parts.find((p) => p.type === t)!.value);
+  return { d: n('day'), m: n('month'), y: n('year') };
+};
+const YEAR = 2027;
+const EVENTS: [string, number, number, string][] = [
+  ['Start of Ramadan', 9, 1, '/quran-khatam-planner'],
+  ['Laylat al-Qadr (27th night)', 9, 27, '/surah/qadr'],
+  ['Eid al-Fitr', 10, 1, '/zakat-al-fitr-calculator'],
+  ['Day of Arafah', 12, 9, ''],
+  ['Eid al-Adha', 12, 10, ''],
+  ['Islamic New Year', 1, 1, ''],
+  ['Ashura', 1, 10, ''],
+];
+const days: { date: Date; h: ReturnType<typeof hijriOf> }[] = [];
+for (let t = Date.UTC(YEAR, 0, 1); t < Date.UTC(YEAR + 1, 0, 1); t += 86400000) days.push({ date: new Date(t), h: hijriOf(new Date(t)) });
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const events = EVENTS.flatMap(([name, m, d, href]) =>
+  days.filter((x) => x.h.m === m && x.h.d === d).map((x) => ({ name, href, date: x.date, when: m === 9 && d === 27 ? `Night before ${fmt(x.date)}` : fmt(x.date), hijri: `${d} ${MONTHS[m - 1]} ${x.h.y} AH` })),
+).sort((a, b) => +a.date - +b.date);
+const ramadan = events.find((e) => e.name === 'Start of Ramadan')!;
+const eid = events.find((e) => e.name === 'Eid al-Fitr')!;
+const faq = [
+  { q: `When does Ramadan ${YEAR} start?`, a: `${ramadan.when} by the Umm al-Qura calendar, with the first tarawih the night before. The actual start depends on the sighting of the moon and may be a day later where you live.` },
+  { q: `When is Eid al-Fitr ${YEAR}?`, a: `${eid.when} by the Umm al-Qura calendar, depending on the moon sighting at the end of Ramadan.` },
+  { q: 'Why can the Hijri date differ by a day?', a: 'Each Islamic month begins with the new crescent moon. Some countries and communities follow sighting with the eye, others a calculated calendar, so the same day can have different Hijri dates in different places.' },
+  { q: 'Which calendar does this converter use?', a: 'The Umm al-Qura calendar of Saudi Arabia, which is built into modern browsers. In North America, ISNA and the Fiqh Council follow a calculated calendar that usually agrees with it or differs by a day.' },
+  { q: 'When did the Hijri calendar begin?', a: 'With the Hijrah, the Prophet ﷺ\'s migration from Makkah to Madinah in 622 CE. Umar ibn al-Khattab made it the start of the Islamic calendar.' },
+];
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Hijri Date Converter', url: `${SITE}/hijri-date-converter`, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }];
+---
+<Base
+  title={`Hijri Date Converter – Today's Islamic Date & ${YEAR} Calendar`}
+  description={`Today's Hijri date, and convert any date between the Gregorian and Islamic (Hijri) calendars. Includes the expected dates of Ramadan, Eid al-Fitr and Eid al-Adha ${YEAR}.`}
+  path="/hijri-date-converter"
+  crumbs={[{ name: 'Tools', url: '/tools' }, { name: 'Hijri date converter', url: '/hijri-date-converter' }]}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">Hijri Date Converter</h1>
+    <div class="card mt-6 p-4 text-center">
+      <p class="text-sm text-muted">Today's Islamic date</p>
+      <p id="h-today" class="mt-1 text-2xl font-bold text-accent">&nbsp;</p>
+      <p id="h-today-g" class="text-sm text-muted">&nbsp;</p>
+    </div>
+
+    <div class="mt-4 grid gap-4 sm:grid-cols-2" data-months={JSON.stringify(MONTHS)} id="h-app">
+      <form class="card grid content-start gap-3 p-4" onsubmit="return false">
+        <h2 class="font-bold">Gregorian to Hijri</h2>
+        <input id="h-g" type="date" class="rounded-lg border border-line bg-surface px-3 py-2" aria-label="Gregorian date" />
+        <p id="h-g-out" class="text-lg font-bold" aria-live="polite"></p>
+      </form>
+      <form class="card grid content-start gap-3 p-4" onsubmit="return false">
+        <h2 class="font-bold">Hijri to Gregorian</h2>
+        <div class="flex gap-2">
+          <input id="h-d" type="number" min="1" max="30" value="1" class="w-16 rounded-lg border border-line bg-surface px-2 py-2" aria-label="Hijri day" />
+          <select id="h-m" class="min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 py-2" aria-label="Hijri month">{MONTHS.map((m, i) => <option value={i + 1}>{m}</option>)}</select>
+          <input id="h-y" type="number" min="1300" max="1600" value="1448" class="w-20 rounded-lg border border-line bg-surface px-2 py-2" aria-label="Hijri year" />
+        </div>
+        <p id="h-h-out" class="text-lg font-bold" aria-live="polite"></p>
+      </form>
+    </div>
+    <p class="mt-3 text-sm text-muted">Dates follow the Umm al-Qura calendar. The date in your community can differ by a day, depending on the sighting of the moon.</p>
+
+    <section class="mt-12">
+      <h2 class="h2">Islamic dates in {YEAR}</h2>
+      <table class="mt-4 w-full text-sm">
+        <thead><tr class="text-left text-muted"><th class="py-2">Event</th><th>Expected date</th><th>Hijri</th></tr></thead>
+        <tbody>{events.map((e) => <tr class="border-t border-line"><td class="py-2 pr-2 font-medium">{e.href ? <a href={e.href} class="link">{e.name}</a> : e.name}</td><td class="pr-2">{e.when}</td><td>{e.hijri}</td></tr>)}</tbody>
+      </table>
+    </section>
+    <section class="mt-12">
+      <h2 class="h2">The months of the Islamic year</h2>
+      <ol class="mt-4 grid list-decimal gap-1 pl-6 sm:grid-cols-2">{MONTHS.map((m) => <li>{m}</li>)}</ol>
+      <p class="mt-3 leading-relaxed">"Indeed, the number of months with Allah is twelve" (<a href="/surah/tawbah/ayat-36" class="link">Quran 9:36</a>). Four of them are sacred: Dhul Qadah, Dhul Hijjah, Muharram and Rajab. A lunar year has 354 or 355 days, so Ramadan comes about 11 days earlier each year.</p>
+    </section>
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+  const MONTHS: string[] = JSON.parse(document.getElementById('h-app')!.dataset.months!);
+  const parts = (d: Date) => {
+    const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }).formatToParts(d);
+    const n = (t: string) => parseInt(p.find((x) => x.type === t)!.value);
+    return { d: n('day'), m: n('month'), y: n('year') };
+  };
+  const hijri = (d: Date) => {
+    const h = parts(d);
+    return `${h.d} ${MONTHS[h.m - 1]} ${h.y} AH`;
+  };
+  const greg = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));
+
+  const now = new Date();
+  const today = utc(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  document.getElementById('h-today')!.textContent = hijri(today);
+  document.getElementById('h-today-g')!.textContent = greg(today);
+  $('h-g').value = today.toISOString().slice(0, 10);
+  const t = parts(today);
+  [$('h-d').value, ($('h-m') as unknown as HTMLSelectElement).value, $('h-y').value] = [String(t.d), String(t.m), String(t.y)];
+
+  const fromG = () => {
+    const [y, m, d] = $('h-g').value.split('-').map(Number);
+    document.getElementById('h-g-out')!.textContent = y ? hijri(utc(y, m, d)) : '';
+  };
+  const fromH = () => {
+    const [d, m, y] = [Number($('h-d').value), Number(($('h-m') as unknown as HTMLSelectElement).value), Number($('h-y').value)];
+    const out = document.getElementById('h-h-out')!;
+    if (!(d >= 1 && d <= 30 && y >= 1300 && y <= 1600)) return (out.textContent = 'Enter a day from 1 to 30 and a year from 1300 to 1600.');
+    // Start near the date by the average month length, then step to the exact day.
+    const guess = Date.UTC(622, 6, 16) + ((y - 1) * 354.367 + (m - 1) * 29.53 + d) * 86400000;
+    for (let i = -20; i <= 20; i++) {
+      const g = new Date(guess + i * 86400000);
+      const h = parts(g);
+      if (h.y === y && h.m === m && h.d === d) return (out.textContent = greg(g));
+    }
+    out.textContent = `${MONTHS[m - 1]} ${y} has only 29 days.`;
+  };
+  $('h-g').addEventListener('input', fromG);
+  ['h-d', 'h-m', 'h-y'].forEach((id) => $(id).addEventListener('input', fromH));
+  fromG();
+  fromH();
+</script>

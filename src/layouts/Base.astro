@@ -171,6 +171,7 @@ const popular = [36, 67, 55, 56, 18, 73, 1, 2, 62, 48].map((n) => getSurahs()[n 
           <div class="flex items-center">
             <a href="/#surahs" class="icon-btn max-sm:hidden sm:px-3">Surahs</a>
             <a href="/para" class="icon-btn max-sm:hidden sm:px-3">Para</a>
+            <a href="/tools" class="icon-btn max-sm:hidden sm:px-3">Tools</a>
             <button type="button" data-open="goto" class="icon-btn max-sm:hidden" aria-label="Search surah, para or ayah" title="Search (press /)"><Icon name="search" /></button>
             <a href="/bookmarks" class="icon-btn max-sm:hidden" aria-label="Bookmarks" title="Bookmarks"><Icon name="bookmark" /></a>
             <button type="button" data-open="settings" class="icon-btn max-sm:hidden" aria-label="Reading settings" title="Reading settings"><span class="text-lg leading-none">Aa</span></button>
@@ -221,6 +222,10 @@ const popular = [36, 67, 55, 56, 18, 73, 1, 2, 62, 48].map((n) => getSurahs()[n 
           <h2 class="mb-2 text-base font-bold">Nur al-Quran</h2>
           <ul class="text-muted">
             {NATIVE_LANGS.map((l) => <li><a href={hubUrl(l)} class="block py-1.5 hover:text-accent">{hubLabel(l)}</a></li>)}
+            <li><a href="/quran-khatam-planner" class="block py-1.5 hover:text-accent">Quran Khatam Planner</a></li>
+            <li><a href="/zakat-calculator" class="block py-1.5 hover:text-accent">Zakat Calculator</a></li>
+            <li><a href="/qibla-direction" class="block py-1.5 hover:text-accent">Qibla Direction</a></li>
+            <li><a href="/tools" class="block py-1.5 hover:text-accent">All Tools</a></li>
             <li><a href="/quran-in-english" class="block py-1.5 hover:text-accent">Quran in English</a></li>
             <li><a href="/when-to-read-surahs" class="block py-1.5 hover:text-accent">Which Surah to Read When</a></li>
             <li><a href="/surah-list" class="block py-1.5 hover:text-accent">List of 114 Surahs</a></li>

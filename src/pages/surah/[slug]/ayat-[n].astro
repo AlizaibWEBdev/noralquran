@@ -7,6 +7,7 @@ import { SITE, fitTitle, getSurahs, getSurah, getTafsir, isAyahIndexable, ayahUr
 import { PARA_NAMES } from '../../../lib/names';
 import { topicUrl, topicsOfAyah } from '../../../lib/topics';
 import { CANONICAL_OVERRIDES } from '../../../lib/collections';
+import { AYAH_TOOLS } from '../../../lib/zakat';
 
 export function getStaticPaths() {
   return getSurahs().flatMap((surah) =>
@@ -76,6 +77,7 @@ const jsonLd = [
       next={next && { href: ayahUrl(next.s, next.n), label: 'Next', title: `${popularName(next.s)} ${next.s.number}:${next.n}` }}
     />
     <p class="no-print mt-4 text-center"><a href={`${surahUrl(s)}#ayah-${a.number}`} class="link">Read in context: full {surahTitle(s)}</a></p>
+    {AYAH_TOOLS[`${s.number}:${a.number}`] && <p class="no-print mt-2 text-center"><a href={AYAH_TOOLS[`${s.number}:${a.number}`].href} class="link">{AYAH_TOOLS[`${s.number}:${a.number}`].text}</a></p>}
 
     <section id="tafsir" class="mt-14 scroll-mt-20">
       <h2 class="h2">Tafsir of {surahTitle(s)} Ayah {a.number}</h2>

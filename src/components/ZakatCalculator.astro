@@ -1,0 +1,207 @@
+---
+// The zakat calculator, shared by every zakat page; `focus` puts the asset the page is about first and opens it.
+// Everything is worked out in the browser; nothing the reader types leaves the page.
+import { GOLD_NISAB_G, SILVER_NISAB_G, buildPrices, type Focus } from '../lib/zakat';
+interface Props { focus: Focus }
+const { focus } = Astro.props;
+const prices = await buildPrices();
+const money = (id: string, label: string, hint = '') => ({ id, label, hint });
+const groups = [
+  { key: 'cash', title: 'Cash and bank accounts', fields: [money('cash', 'Cash at home and in your wallet'), money('bank', 'Checking and savings accounts', 'Include PayPal, Venmo and similar balances.')] },
+  { key: 'stocks', title: 'Stocks, ETFs and mutual funds', fields: [money('trade', 'Shares you trade (full value)'), money('long', 'Shares and funds held long term', 'Outside retirement accounts.')] },
+  { key: 'crypto', title: 'Crypto', fields: [money('crypto', 'Market value of all your crypto', 'Bitcoin, Ethereum, stablecoins and other tokens, at today\'s price.')] },
+  { key: 'retirement', title: '401(k), IRA and retirement accounts', fields: [money('ret', 'Vested balance', 'Leave out an employer match that has not vested.')] },
+  { key: 'business', title: 'Business', fields: [money('bizcash', 'Business cash'), money('stock', 'Goods for sale (at sale value)'), money('receivable', 'Money customers owe you')] },
+  { key: 'other', title: 'Money owed to you and other wealth', fields: [money('owed', 'Loans you expect to be repaid'), money('other', 'Other zakatable wealth', 'For example rent or salary you have saved but not banked.')] },
+];
+const order = ['cash', 'metals', 'stocks', 'crypto', 'retirement', 'business', 'other'];
+const first = { all: 'cash', retirement: 'retirement', stocks: 'stocks', crypto: 'crypto', fitr: 'cash' }[focus];
+const sorted = [first, ...order.filter((k) => k !== first)];
+const round2 = (n: number) => Math.round(n * 100) / 100;
+---
+{focus !== 'fitr' && (
+  <form id="zakat" class="mt-6 space-y-3" onsubmit="return false" data-gold-g={GOLD_NISAB_G} data-silver-g={SILVER_NISAB_G}>
+    <fieldset class="card grid gap-3 p-4 sm:grid-cols-2">
+      <legend class="px-1 font-bold">Gold and silver price (USD per gram)</legend>
+      <label class="grid gap-1 text-sm">Gold, 24 karat<input id="z-goldprice" type="number" min="0" step="0.01" inputmode="decimal" value={prices ? round2(prices.gold) : ''} class="z-in" /></label>
+      <label class="grid gap-1 text-sm">Silver, pure<input id="z-silverprice" type="number" min="0" step="0.01" inputmode="decimal" value={prices ? round2(prices.silver) : ''} class="z-in" /></label>
+      <p id="z-pricenote" class="text-sm text-muted sm:col-span-2" data-date={prices?.date ?? ''}>{prices ? `Price on ${prices.date}. Checking for today's price…` : 'Enter today\'s price per gram.'}</p>
+      <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm sm:col-span-2" role="radiogroup" aria-label="Nisab">
+        <span class="font-medium">Nisab:</span>
+        <label class="flex items-center gap-2"><input type="radio" name="z-nisab" value="silver" checked /> Silver ({SILVER_NISAB_G} g)</label>
+        <label class="flex items-center gap-2"><input type="radio" name="z-nisab" value="gold" /> Gold ({GOLD_NISAB_G} g)</label>
+      </div>
+    </fieldset>
+
+    {sorted.map((key) => key === 'metals' ? (
+      <details class="card p-4" open={focus === 'all'}>
+        <summary class="font-bold">Gold and silver you own</summary>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <label class="grid gap-1 text-sm">Gold (grams)<input id="z-goldg" type="number" min="0" step="any" inputmode="decimal" placeholder="0" class="z-in" /></label>
+          <label class="grid gap-1 text-sm">Karat
+            <select id="z-karat" class="z-in">{[24, 22, 21, 18, 14, 10].map((k) => <option value={k} selected={k === 22}>{k}K</option>)}</select>
+          </label>
+          <label class="grid gap-1 text-sm">Silver (grams)<input id="z-silverg" type="number" min="0" step="any" inputmode="decimal" placeholder="0" class="z-in" /></label>
+          <label class="grid gap-1 text-sm">Silver purity
+            <select id="z-purity" class="z-in"><option value="999">Fine (999)</option><option value="925" selected>Sterling (925)</option></select>
+          </label>
+          <p class="text-sm text-muted sm:col-span-2">Include gold and silver coins and bars. Jewellery you wear is zakatable in the Hanafi school but not in the other schools; include it or not according to the view you follow.</p>
+        </div>
+      </details>
+    ) : (() => {
+      const g = groups.find((x) => x.key === key)!;
+      return (
+        <details class="card p-4" open={key === first}>
+          <summary class="font-bold">{g.title}</summary>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            {g.fields.map((f) => (
+              <label class="grid content-start gap-1 text-sm">{f.label}<input id={`z-${f.id}`} type="number" min="0" step="any" inputmode="decimal" placeholder="0" class="z-in" />{f.hint && <span class="text-muted">{f.hint}</span>}</label>
+            ))}
+            {key === 'stocks' && (
+              <div class="grid gap-2 text-sm sm:col-span-2" role="radiogroup" aria-label="Method for long-term shares">
+                <span class="font-medium">Long-term shares: zakat on</span>
+                <label class="flex items-start gap-2"><input type="radio" name="z-stockmethod" value="part" checked class="mt-1" /> <span>the company's zakatable assets, estimated at <input id="z-stockpct" type="number" min="0" max="100" value="30" class="z-in inline-block w-16 py-0.5" aria-label="Zakatable percentage" />% of the value</span></label>
+                <label class="flex items-center gap-2"><input type="radio" name="z-stockmethod" value="full" /> the full market value</label>
+              </div>
+            )}
+            {key === 'retirement' && (
+              <div class="grid gap-2 text-sm sm:col-span-2">
+                <span class="font-medium">Method</span>
+                <label class="flex items-start gap-2"><input type="radio" name="z-retmethod" value="net" checked class="mt-1" /> <span>What I could withdraw today, after penalty and tax</span></label>
+                <label class="flex items-start gap-2"><input type="radio" name="z-retmethod" value="full" class="mt-1" /> <span>The full balance</span></label>
+                <label class="flex items-start gap-2"><input type="radio" name="z-retmethod" value="none" class="mt-1" /> <span>Nothing until I can withdraw it freely</span></label>
+                <div class="mt-1 grid gap-3 sm:grid-cols-2">
+                  <label class="flex items-center gap-2"><input id="z-under" type="checkbox" checked /> I am under 59½ (10% penalty)</label>
+                  <label class="flex items-center gap-2">Income tax rate <input id="z-tax" type="number" min="0" max="60" value="22" class="z-in w-16 py-0.5" />%</label>
+                </div>
+              </div>
+            )}
+          </div>
+        </details>
+      );
+    })())}
+
+    <fieldset class="card grid gap-3 p-4 sm:grid-cols-2">
+      <legend class="px-1 font-bold">Debts due now</legend>
+      <label class="grid content-start gap-1 text-sm">Debts and bills you must pay now<input id="z-debts" type="number" min="0" step="any" inputmode="decimal" placeholder="0" class="z-in" /><span class="text-muted">Credit card balance, this month's mortgage or rent, bills due. Not the whole mortgage.</span></label>
+      <div class="grid content-start gap-2 text-sm" role="radiogroup" aria-label="Zakat year">
+        <span class="font-medium">My zakat year follows</span>
+        <label class="flex items-center gap-2"><input type="radio" name="z-year" value="0.025" checked /> the Islamic (lunar) calendar: 2.5%</label>
+        <label class="flex items-center gap-2"><input type="radio" name="z-year" value="0.02577" /> the Gregorian calendar: 2.577%</label>
+      </div>
+    </fieldset>
+
+    <section id="z-result" class="card border-accent p-4" aria-live="polite">
+      <h2 class="text-lg font-bold">Your zakat</h2>
+      <p id="z-due" class="mt-2 text-3xl font-bold text-accent">$0.00</p>
+      <p id="z-verdict" class="mt-1 text-sm text-muted">Enter your wealth above.</p>
+      <table class="mt-4 w-full text-sm"><tbody id="z-rows"></tbody></table>
+      <div class="no-print mt-4 flex flex-wrap gap-2">
+        <button type="button" class="btn" onclick="window.print()">Print</button>
+        <button type="button" class="btn" id="z-share">Share calculator</button>
+        <button type="reset" class="btn" id="z-reset">Clear</button>
+      </div>
+    </section>
+  </form>
+)}
+
+<form id="fitr" class="card mt-6 grid gap-3 p-4 sm:grid-cols-3" onsubmit="return false">
+  <h2 class="text-lg font-bold sm:col-span-3">{focus === 'fitr' ? 'Your Zakat al-Fitr' : 'Zakat al-Fitr (fitrana)'}</h2>
+  <label class="grid gap-1 text-sm">People in your family<input id="f-people" type="number" min="1" step="1" value="1" inputmode="numeric" class="z-in" /></label>
+  <label class="grid gap-1 text-sm">Amount per person (USD)<input id="f-amount" type="number" min="0" step="0.01" value="15" inputmode="decimal" class="z-in" /></label>
+  <p class="grid content-end gap-1"><span class="text-sm text-muted">Total to pay</span><output id="f-total" class="text-2xl font-bold text-accent">$15.00</output></p>
+  <p class="text-sm text-muted sm:col-span-3">Change the amount per person to the figure your mosque announces for this Ramadan.</p>
+</form>
+
+<style is:global>
+  .z-in { border: 1px solid var(--line); background: var(--surface); border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
+  #zakat summary { list-style-position: outside; margin-left: 1rem; }
+  #z-rows td { padding: 0.35rem 0; border-top: 1px solid var(--line); }
+  #z-rows td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  #z-rows tr.total td { font-weight: 700; }
+</style>
+<script>
+  import { toast } from '../scripts/toast';
+  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const el = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T | null;
+  const num = (id: string) => Math.max(0, parseFloat(el(id)?.value || '') || 0);
+  const radio = (name: string) => (document.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value;
+
+  const form = el<HTMLFormElement>('zakat');
+  if (form) {
+    const goldG = Number(form.dataset.goldG);
+    const silverG = Number(form.dataset.silverG);
+    const goldPrice = el('z-goldprice')!;
+    const silverPrice = el('z-silverprice')!;
+    const note = el<HTMLElement>('z-pricenote')!;
+
+    const calc = () => {
+      const gp = num('z-goldprice');
+      const sp = num('z-silverprice');
+      const longPart = radio('z-stockmethod') === 'full' ? 1 : Math.min(100, num('z-stockpct')) / 100;
+      const ret = num('z-ret');
+      const retMethod = radio('z-retmethod');
+      const kept = 1 - (el('z-under')!.checked ? 0.1 : 0) - Math.min(60, num('z-tax')) / 100;
+      const rows: [string, number][] = [
+        ['Cash and bank', num('z-cash') + num('z-bank')],
+        ['Gold', ((num('z-goldg') * Number(el<HTMLSelectElement>('z-karat')!.value)) / 24) * gp],
+        ['Silver', ((num('z-silverg') * Number(el<HTMLSelectElement>('z-purity')!.value)) / 1000) * sp],
+        ['Stocks and funds', num('z-trade') + num('z-long') * longPart],
+        ['Crypto', num('z-crypto')],
+        ['401(k) and IRA', retMethod === 'full' ? ret : retMethod === 'none' ? 0 : Math.max(0, ret * kept)],
+        ['Business', num('z-bizcash') + num('z-stock') + num('z-receivable')],
+        ['Owed to you and other', num('z-owed') + num('z-other')],
+      ];
+      const assets = rows.reduce((s, [, v]) => s + v, 0);
+      const debts = num('z-debts');
+      const net = Math.max(0, assets - debts);
+      const nisabGold = radio('z-nisab') === 'gold';
+      const nisab = nisabGold ? goldG * gp : silverG * sp;
+      const rate = Number(radio('z-year'));
+      const due = nisab > 0 && net >= nisab ? net * rate : 0;
+      el<HTMLElement>('z-due')!.textContent = usd.format(due);
+      el<HTMLElement>('z-verdict')!.textContent = !assets
+        ? 'Enter your wealth above.'
+        : !nisab
+          ? 'Enter the gold and silver price to check the nisab.'
+          : net >= nisab
+            ? `Your zakatable wealth of ${usd.format(net)} is above the ${nisabGold ? 'gold' : 'silver'} nisab of ${usd.format(nisab)}, so ${rate === 0.025 ? '2.5%' : '2.577%'} is due if you have held it for a year.`
+            : `Your zakatable wealth of ${usd.format(net)} is below the ${nisabGold ? 'gold' : 'silver'} nisab of ${usd.format(nisab)}, so no zakat is due.`;
+      el<HTMLElement>('z-rows')!.innerHTML = [
+        ...rows.filter(([, v]) => v > 0).map(([k, v]) => `<tr><td>${k}</td><td>${usd.format(v)}</td></tr>`),
+        debts ? `<tr><td>Minus debts due now</td><td>−${usd.format(debts)}</td></tr>` : '',
+        `<tr class="total"><td>Zakatable wealth</td><td>${usd.format(net)}</td></tr>`,
+        nisab ? `<tr><td>Nisab (${nisabGold ? `${goldG} g gold` : `${silverG} g silver`})</td><td>${usd.format(nisab)}</td></tr>` : '',
+      ].join('');
+    };
+    form.addEventListener('input', calc);
+    form.addEventListener('change', calc);
+    form.addEventListener('reset', () => setTimeout(calc));
+    [goldPrice, silverPrice].forEach((i) => i.addEventListener('input', () => (i.dataset.edited = '1')));
+
+    // Today's price, unless the reader has typed their own.
+    const get = (sym: string) => fetch(`https://api.gold-api.com/price/${sym}`).then((r) => r.json());
+    Promise.all([get('XAU'), get('XAG')])
+      .then(([g, s]) => {
+        if (!(g.price > 0 && s.price > 0)) throw new Error('no price');
+        if (!goldPrice.dataset.edited) goldPrice.value = (g.price / 31.1034768).toFixed(2);
+        if (!silverPrice.dataset.edited) silverPrice.value = (s.price / 31.1034768).toFixed(2);
+        note.textContent = `Today's market price, updated ${new Date(g.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}. You can change it.`;
+        calc();
+      })
+      .catch(() => {
+        note.textContent = note.dataset.date ? `Price on ${note.dataset.date}. Change it if you know today's price.` : "Enter today's price per gram.";
+      });
+    el('z-share')!.addEventListener('click', async () => {
+      const url = location.origin + location.pathname;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ title: document.title, url }).catch(() => {});
+      await navigator.clipboard.writeText(url);
+      toast('Link copied');
+    });
+    calc();
+  }
+
+  const fitr = () => (el<HTMLOutputElement>('f-total')!.textContent = usd.format(Math.round(num('f-people')) * num('f-amount')));
+  el('fitr')!.addEventListener('input', fitr);
+  fitr();
+</script>

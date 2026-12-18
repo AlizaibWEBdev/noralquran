@@ -1,0 +1,166 @@
+---
+// Tasbih counter: one big button, the common adhkar, targets of 33, 99 and 100, and the after-prayer set. Counts stay on the device.
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { SITE } from '../lib/quran';
+
+const ADHKAR = [
+  { ar: 'سُبْحَانَ ٱللَّٰهِ', tr: 'SubhanAllah', en: 'Glory be to Allah' },
+  { ar: 'ٱلْحَمْدُ لِلَّٰهِ', tr: 'Alhamdulillah', en: 'All praise is for Allah' },
+  { ar: 'ٱللَّٰهُ أَكْبَرُ', tr: 'Allahu Akbar', en: 'Allah is the Greatest' },
+  { ar: 'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ', tr: 'La ilaha illallah', en: 'There is no god but Allah' },
+  { ar: 'أَسْتَغْفِرُ ٱللَّٰهَ', tr: 'Astaghfirullah', en: 'I seek the forgiveness of Allah' },
+  { ar: 'سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ', tr: 'SubhanAllahi wa bihamdihi', en: 'Glory and praise be to Allah' },
+  { ar: 'ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', tr: 'Allahumma salli ala Muhammad', en: 'O Allah, send blessings on Muhammad' },
+  { ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّٰهِ', tr: 'La hawla wa la quwwata illa billah', en: 'There is no power and no strength except with Allah' },
+];
+const faq = [
+  { q: 'What is the tasbih after salah?', a: 'SubhanAllah 33 times, Alhamdulillah 33 times and Allahu Akbar 33 times, completing a hundred with "La ilaha illallahu wahdahu la sharika lah, lahul mulku wa lahul hamdu wa huwa ala kulli shay\'in qadir" (Sahih Muslim 597; Sahih al-Bukhari 843). Choose "After prayer" above and the counter moves through them for you.' },
+  { q: 'What is the reward for saying SubhanAllahi wa bihamdihi 100 times?', a: 'The Prophet ﷺ said that whoever says it a hundred times a day has their sins forgiven even if they are like the foam of the sea (Sahih al-Bukhari 6405).' },
+  { q: 'Is it allowed to use a tasbih counter or beads?', a: 'Many scholars allow beads and counters as a way to keep count. The Prophet ﷺ counted on his fingers, and some scholars prefer that, since the fingers will speak on the Day of Judgement.' },
+  { q: 'Is my count saved?', a: 'Yes, in this browser on this device, so you can close the page and carry on later. Nothing is sent to us.' },
+];
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Tasbih Counter', url: `${SITE}/tasbih-counter`, applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }];
+---
+<Base
+  title="Tasbih Counter Online – Digital Dhikr Counter (33, 99, 100)"
+  description="Free online tasbih counter for your phone: tap to count dhikr, choose SubhanAllah, Alhamdulillah, Allahu Akbar or Astaghfirullah, set 33, 99 or 100, and do the tasbih after salah."
+  path="/tasbih-counter"
+  crumbs={[{ name: 'Tools', url: '/tools' }, { name: 'Tasbih counter', url: '/tasbih-counter' }]}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">Tasbih Counter</h1>
+    <p class="mt-3 leading-relaxed text-muted">Tap the circle, or press the space bar, to count. Your count is kept on this device.</p>
+
+    <div id="t-app" class="card mt-6 grid gap-4 p-4" data-adhkar={JSON.stringify(ADHKAR)}>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="sr-only" for="t-dhikr">Dhikr</label>
+        <select id="t-dhikr" class="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 py-2">
+          <option value="after">After prayer: 33 + 33 + 33 + 1</option>
+          {ADHKAR.map((d, i) => <option value={i} selected={i === 0}>{d.tr}</option>)}
+        </select>
+        <div class="seg flex gap-1" role="group" aria-label="Target">
+          {['33', '99', '100', '∞'].map((t) => <button type="button" class="btn px-3" data-target={t === '∞' ? '0' : t}>{t}</button>)}
+        </div>
+      </div>
+      <div class="text-center">
+        <p id="t-ar" class="arabic text-3xl leading-loose" lang="ar" dir="rtl"></p>
+        <p id="t-tr" class="font-medium"></p>
+        <p id="t-en" class="text-sm text-muted"></p>
+      </div>
+      <button type="button" id="t-tap" class="mx-auto grid h-56 w-56 place-content-center rounded-full border-4 border-accent bg-soft text-accent shadow-sm transition-transform select-none active:scale-95 sm:h-64 sm:w-64" aria-label="Count">
+        <span id="t-count" class="text-6xl font-bold tabular-nums">0</span>
+        <span id="t-of" class="text-sm text-muted"></span>
+      </button>
+      <p id="t-msg" class="min-h-6 text-center font-medium text-accent" aria-live="polite"></p>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" id="t-undo" class="btn">Undo</button>
+        <button type="button" id="t-reset" class="btn">Reset</button>
+        <label class="btn cursor-pointer"><input id="t-vibrate" type="checkbox" checked class="mr-1" /> Vibrate</label>
+      </div>
+      <p id="t-total" class="text-center text-sm text-muted"></p>
+    </div>
+
+    <section class="mt-12">
+      <h2 class="h2">Remembering Allah</h2>
+      <p class="mt-3 leading-relaxed">"Those who believe and whose hearts find rest in the remembrance of Allah. Surely in the remembrance of Allah do hearts find rest" (<a href="/surah/rad/ayat-28" class="link">Quran 13:28</a>). The Prophet ﷺ said two phrases are light on the tongue, heavy on the scales and beloved to the Most Merciful: SubhanAllahi wa bihamdihi, SubhanAllahil Azim (Sahih al-Bukhari 6682).</p>
+    </section>
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>
+<script>
+  interface Dhikr { ar: string; tr: string; en: string }
+  const $ = (id: string) => document.getElementById(id)!;
+  const ADHKAR: Dhikr[] = JSON.parse($('t-app').dataset.adhkar!);
+  const AFTER: [Dhikr, number][] = [
+    [ADHKAR[0], 33],
+    [ADHKAR[1], 33],
+    [ADHKAR[2], 33],
+    [{ ar: 'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ ٱلْمُلْكُ وَلَهُ ٱلْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ', tr: 'La ilaha illallahu wahdahu la sharika lah, lahul mulku wa lahul hamdu wa huwa ala kulli shay\'in qadir', en: 'There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.' }, 1],
+  ];
+  const KEY = 'nur_tasbih';
+  const saved = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '{}');
+    } catch {
+      return {};
+    }
+  })();
+  const s = { dhikr: '0', target: 33, count: 0, step: 0, total: 0, vibrate: true, ...saved };
+  const select = $('t-dhikr') as HTMLSelectElement;
+  const vib = $('t-vibrate') as HTMLInputElement;
+
+  const current = (): [Dhikr, number] => (s.dhikr === 'after' ? AFTER[s.step] : [ADHKAR[Number(s.dhikr)] ?? ADHKAR[0], s.target]);
+  function render(msg = '') {
+    const [d, target] = current();
+    select.value = s.dhikr;
+    vib.checked = s.vibrate;
+    $('t-ar').textContent = d.ar;
+    $('t-tr').textContent = d.tr;
+    $('t-en').textContent = d.en;
+    $('t-count').textContent = String(s.count);
+    $('t-of').textContent = target ? `of ${target}` : '';
+    document.querySelectorAll<HTMLElement>('[data-target]').forEach((b) => {
+      b.hidden = s.dhikr === 'after';
+      b.classList.toggle('btn-primary', Number(b.dataset.target) === s.target);
+    });
+    $('t-msg').textContent = msg;
+    $('t-total').textContent = s.total ? `${s.total.toLocaleString()} dhikr counted on this device` : '';
+    localStorage.setItem(KEY, JSON.stringify(s));
+  }
+  function tap() {
+    const [, target] = current();
+    s.count++;
+    s.total++;
+    let msg = '';
+    if (target && s.count >= target) {
+      if (s.vibrate) navigator.vibrate?.([80, 60, 80]);
+      if (s.dhikr === 'after') {
+        s.step = (s.step + 1) % AFTER.length;
+        s.count = 0;
+        msg = s.step ? `Now: ${AFTER[s.step][0].tr}` : 'Done: 100. May Allah accept it.';
+      } else {
+        msg = `${target} done, MashaAllah. Keep going or reset.`;
+        if (s.count > target) msg = '';
+      }
+    } else if (s.vibrate) navigator.vibrate?.(10);
+    render(msg);
+  }
+  $('t-tap').addEventListener('click', tap);
+  addEventListener('keydown', (e) => {
+    if ((e.key === ' ' || e.key === 'Enter') && !(e.target as HTMLElement).closest('select, input, button, a')) {
+      e.preventDefault();
+      tap();
+    }
+  });
+  $('t-undo').addEventListener('click', () => {
+    if (s.count > 0) {
+      s.count--;
+      s.total = Math.max(0, s.total - 1);
+    }
+    render();
+  });
+  $('t-reset').addEventListener('click', () => {
+    s.count = 0;
+    s.step = 0;
+    render();
+  });
+  select.addEventListener('change', () => {
+    s.dhikr = select.value;
+    s.count = 0;
+    s.step = 0;
+    render();
+  });
+  vib.addEventListener('change', () => {
+    s.vibrate = vib.checked;
+    render();
+  });
+  document.querySelectorAll<HTMLElement>('[data-target]').forEach((b) =>
+    b.addEventListener('click', () => {
+      s.target = Number(b.dataset.target);
+      render();
+    }),
+  );
+  render();
+</script>

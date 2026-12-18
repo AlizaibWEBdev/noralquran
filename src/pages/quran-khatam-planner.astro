@@ -1,0 +1,190 @@
+---
+// Plans a khatam (reading the whole Quran) in any number of days, on whole printed pages, with links into the reader.
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { getSurahs, getParas, popularName, SITE } from '../lib/quran';
+import { plan, dayHtml, MAX_DAYS, type KhatamData } from '../lib/khatam';
+import TIMINGS from '../data/timings.json';
+
+const path = '/quran-khatam-planner';
+const surahs = getSurahs();
+const pageOf = (lines: string) => parseInt(lines);
+const pages: [number, number][] = [];
+for (const s of surahs) for (const a of s.ayahs) if (!pages[pageOf(a.lines15) - 1]) pages[pageOf(a.lines15) - 1] = [s.number, a.number];
+if (Array.from(pages).some((p) => !p)) throw new Error('A printed page has no ayah starting on it');
+const data: KhatamData = {
+  pages,
+  paraPages: getParas().map((p) => pageOf(p.ayahs[0].lines15)),
+  surahs: surahs.map((s) => [s.slug, popularName(s)]),
+  counts: surahs.map((s) => s.ayahCount),
+};
+const total = pages.length;
+const thirty = plan(data, 30);
+
+// How long the recitations on the site take, from the start of each surah's last ayah and the average ayah before it.
+const hours = (TIMINGS as number[][][])[0].map((_, r) =>
+  surahs.reduce((sum, s) => {
+    const starts = (TIMINGS as number[][][])[s.number - 1][r];
+    return sum + (starts[starts.length - 1] * s.ayahCount) / (s.ayahCount - 1);
+  }, 0) / 3600,
+);
+const [fast, slow] = [Math.round(Math.min(...hours)), Math.round(Math.max(...hours))];
+const perPage = Math.round(((Math.min(...hours) + Math.max(...hours)) / 2) * 60 / total * 10) / 10;
+
+const faq = [
+  { q: 'How many pages a day to finish the Quran in 30 days?', a: `${Math.round(total / 30)} pages, which is one para a day, in the ${total}-page 15-line mushaf. In the 604-page Madinah mushaf it is also about 20 pages, or 4 pages after each of the five daily prayers.` },
+  { q: 'How many pages a day to finish the Quran in a week?', a: `About ${Math.round(total / 7)} pages, a little over 4 paras a day. In 15 days it is 2 paras, about ${Math.round(total / 15)} pages a day.` },
+  { q: 'How long does it take to read the whole Quran?', a: `The complete recitations on this site take between ${fast} and ${slow} hours, depending on the reciter, or about ${perPage} minutes a page. Reading quietly is usually faster.` },
+  { q: 'What does khatam mean?', a: 'Khatam, or khatm al-Quran, means completing the recitation of the whole Quran, from Al-Fatiha to An-Nas.' },
+  { q: 'How often should the Quran be completed?', a: 'The Prophet ﷺ told Abdullah ibn Amr to complete it in a month, and when he asked for more, said to complete it in seven days and not in less (Sahih al-Bukhari 5054). Jibril went over the Quran with the Prophet ﷺ once every year, and twice in his last year (Sahih al-Bukhari 4998). Any steady amount is good, even a page a day.' },
+  { q: 'Is my progress saved?', a: 'Yes. The days you tick are kept in this browser on this device. Nothing is sent to us.' },
+];
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Quran Khatam Planner', url: `${SITE}${path}`, applicationCategory: 'LifestyleApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+];
+---
+<Base
+  title="Quran Khatam Planner – Finish the Quran in 30 Days or Any Time"
+  description={`Free Quran reading plan: choose how many days, get the pages, paras and ayat to read each day with links to read online, and tick off your progress. ${total} pages, 1 para a day for Ramadan.`}
+  path={path}
+  crumbs={[{ name: 'Tools', url: '/tools' }, { name: 'Khatam planner', url: path }]}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">Quran Khatam Planner</h1>
+    <p class="mt-3 leading-relaxed text-muted">Choose how many days you want to take to finish the Quran. You get each day's reading, starting and ending on whole pages of the {total}-page 15-line mushaf, with a link that opens it here.</p>
+
+    <form id="khatam-form" class="card mt-6 grid gap-4 p-4 sm:grid-cols-2" data-total={total} data-max={MAX_DAYS}>
+      <label class="grid gap-1"><span class="font-medium">Finish in how many days?</span>
+        <input id="khatam-days" type="number" min="1" max={MAX_DAYS} value="30" inputmode="numeric" class="rounded-lg border border-line bg-surface px-3 py-2" />
+      </label>
+      <label class="grid gap-1"><span class="font-medium">Start date</span>
+        <input id="khatam-start" type="date" class="rounded-lg border border-line bg-surface px-3 py-2" />
+      </label>
+      <div class="flex flex-wrap gap-2 sm:col-span-2">
+        {[[7, '1 week'], [15, '15 days'], [30, '30 days'], [60, '2 months'], [365, '1 year']].map(([n, t]) => <button type="button" class="btn" data-days={n}>{t}</button>)}
+        <button type="button" class="btn" data-days="30" data-start="2027-02-08">Ramadan 2027</button>
+      </div>
+    </form>
+
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+      <p id="khatam-summary" class="font-medium" aria-live="polite">{Math.round(total / 30)} pages a day: one para a day for 30 days.</p>
+      <div class="flex gap-2">
+        <button type="button" id="khatam-today" class="btn" hidden>Today's reading</button>
+        <button type="button" id="khatam-share" class="btn">Share plan</button>
+      </div>
+    </div>
+    <p id="khatam-progress" class="mt-1 text-sm text-muted"></p>
+    <ol id="khatam-days-list" class="mt-4 space-y-3" data-plan={JSON.stringify(data)} set:html={thirty.map((x) => dayHtml(data, x)).join('')} />
+
+    <section class="mt-12">
+      <h2 class="h2">How the plan works</h2>
+      <p class="mt-3 leading-relaxed">The planner divides the Quran by its 30 paras, so a 30-day plan is exactly one para a day and a 60-day plan is half a para. For other numbers of days the paras are shared out as evenly as whole pages allow. Each day starts at the top of a page, and since every page of this mushaf begins with a new ayah, no ayah is split between two days.</p>
+      <p class="mt-3 leading-relaxed">Tick each day when you finish it. Your progress stays in this browser. Use "Share plan" to send the same plan to family or a Quran circle, so everyone reads the same part each day.</p>
+      <p class="mt-3 leading-relaxed">Ramadan 2027 is expected to begin around 8 February 2027, depending on the sighting of the moon. If Ramadan has 29 days, read the last two days' portions together.</p>
+    </section>
+    <Faq title="Common questions" items={faq} />
+  </div>
+</Base>
+<style is:global>
+  .khatam-day input { accent-color: var(--btn); }
+  .khatam-day.is-done { opacity: 0.6; }
+  .khatam-day.is-today { border-color: var(--accent); }
+</style>
+<script>
+  import { plan, dayHtml, MAX_DAYS, type KhatamData } from '../lib/khatam';
+  import { toast } from '../scripts/toast';
+
+  const list = document.getElementById('khatam-days-list')!;
+  const data: KhatamData = JSON.parse(list.dataset.plan!);
+  const daysInput = document.getElementById('khatam-days') as HTMLInputElement;
+  const startInput = document.getElementById('khatam-start') as HTMLInputElement;
+  const summary = document.getElementById('khatam-summary')!;
+  const progress = document.getElementById('khatam-progress')!;
+  const todayBtn = document.getElementById('khatam-today')!;
+  const KEY = 'nur_khatam';
+  const total = data.pages.length;
+
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (start: string, n: number) => {
+    const [y, m, d] = start.split('-').map(Number);
+    return new Date(y, m - 1, d + n);
+  };
+  const fmt = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const load = (): { days: number; start: string; done: Record<string, number[]> } => {
+    try {
+      return { days: 30, start: iso(new Date()), done: {}, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    } catch {
+      return { days: 30, start: iso(new Date()), done: {} };
+    }
+  };
+  const state = load();
+  const params = new URLSearchParams(location.search);
+  if (params.get('days')) state.days = Number(params.get('days'));
+  if (/^\d{4}-\d{2}-\d{2}$/.test(params.get('start') || '')) state.start = params.get('start')!;
+
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const planKey = () => `${state.days}|${state.start}`;
+
+  function render() {
+    state.days = Math.min(MAX_DAYS, Math.max(1, Math.round(state.days) || 30));
+    daysInput.value = String(state.days);
+    startInput.value = state.start;
+    const days = plan(data, state.days);
+    const today = iso(new Date());
+    list.innerHTML = days.map((x) => dayHtml(data, x, fmt(addDays(state.start, x.day - 1)))).join('');
+    const done = new Set(state.done[planKey()] || []);
+    let todayEl: HTMLElement | null = null;
+    list.querySelectorAll<HTMLElement>('.khatam-day').forEach((li) => {
+      const n = Number(li.dataset.day);
+      const box = li.querySelector('input')!;
+      box.checked = done.has(n);
+      li.classList.toggle('is-done', box.checked);
+      if (iso(addDays(state.start, n - 1)) === today) (todayEl = li).classList.add('is-today');
+    });
+    todayBtn.hidden = !todayEl;
+    todayBtn.onclick = () => todayEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const pagesADay = total / state.days;
+    const paras = 30 / state.days;
+    const amount = pagesADay >= 1.5 ? `${Math.round(pagesADay)} pages a day` : `${Math.round(pagesADay * 10) / 10} pages a day`;
+    const paraText = Number.isInteger(paras) ? `${paras} para${paras > 1 ? 's' : ''} a day` : paras > 1 ? `about ${Math.round(paras * 10) / 10} paras a day` : '';
+    const prayers = pagesADay >= 5 ? `, or about ${Math.round(pagesADay / 5)} after each prayer` : '';
+    summary.textContent = `${amount}${paraText ? ` (${paraText})` : ''}${prayers}. You finish on ${fmt(addDays(state.start, state.days - 1))}.`;
+    progress.textContent = done.size ? `${done.size} of ${state.days} days done.` : '';
+    history.replaceState(null, '', `?days=${state.days}&start=${state.start}`);
+    save();
+  }
+
+  daysInput.addEventListener('change', () => {
+    state.days = Number(daysInput.value);
+    render();
+  });
+  startInput.addEventListener('change', () => {
+    if (startInput.value) state.start = startInput.value;
+    render();
+  });
+  document.querySelectorAll<HTMLElement>('[data-days]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.days = Number(b.dataset.days);
+      state.start = b.dataset.start || iso(new Date());
+      render();
+    }),
+  );
+  list.addEventListener('change', (e) => {
+    const box = e.target as HTMLInputElement;
+    const li = box.closest<HTMLElement>('.khatam-day')!;
+    const done = new Set(state.done[planKey()] || []);
+    box.checked ? done.add(Number(li.dataset.day)) : done.delete(Number(li.dataset.day));
+    state.done = { [planKey()]: [...done].sort((a, b) => a - b) };
+    li.classList.toggle('is-done', box.checked);
+    progress.textContent = done.size ? `${done.size} of ${state.days} days done.` : '';
+    save();
+  });
+  document.getElementById('khatam-share')!.addEventListener('click', async () => {
+    const url = location.href;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ title: 'Quran Khatam Plan', url }).catch(() => {});
+    await navigator.clipboard.writeText(url);
+    toast('Link copied');
+  });
+  render();
+</script>

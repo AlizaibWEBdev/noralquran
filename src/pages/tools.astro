@@ -1,0 +1,32 @@
+---
+// The tools hub, linked from the site header.
+import Base from '../layouts/Base.astro';
+const tools = [
+  { href: '/qibla-direction', name: 'Qibla Direction Finder', text: 'The direction of the Kaaba from your location or any city, with a live compass on your phone.' },
+  { href: '/tasbih-counter', name: 'Tasbih Counter', text: 'Tap to count dhikr, with targets of 33, 99 and 100 and the tasbih after prayer.' },
+  { href: '/hijri-date-converter', name: 'Hijri Date Converter', text: 'Today\'s Islamic date, conversion both ways, and the dates of Ramadan and Eid.' },
+  { href: '/zakat-calculator', name: 'Zakat Calculator', text: 'Zakat on cash, gold, silver, stocks, crypto, 401(k) and business assets in US dollars, with today\'s gold and silver price.' },
+  { href: '/401k-zakat-calculator', name: '401(k) & IRA Zakat Calculator', text: 'Zakat on retirement accounts, by the method you follow: full balance, after penalty and tax, or on withdrawal.' },
+  { href: '/stock-zakat-calculator', name: 'Stock Zakat Calculator', text: 'Zakat on shares, ETFs and mutual funds you trade or hold for the long term.' },
+  { href: '/crypto-zakat-calculator', name: 'Crypto Zakat Calculator', text: 'Zakat on Bitcoin, Ethereum, stablecoins and other crypto.' },
+  { href: '/zakat-al-fitr-calculator', name: 'Zakat al-Fitr Calculator', text: 'Fitrana for the whole family at the end of Ramadan.' },
+  { href: '/quran-khatam-planner', name: 'Quran Khatam Planner', text: 'A day-by-day plan to finish the Quran in 30 days, a week, a year or any number of days, with your progress saved.' },
+  { href: '/when-to-read-surahs', name: 'Which Surah to Read When', text: 'The surahs for Friday, before sleeping, morning and evening and protection, with the hadith for each.' },
+  { href: '/surah-list', name: 'Surah List', text: 'All 114 surahs with their meaning, number of ayat, para and whether they are Makki or Madani.' },
+  { href: '/bookmarks', name: 'Bookmarks', text: 'The ayat you saved and where you last stopped reading, kept on this device.' },
+];
+---
+<Base
+  title="Islamic Tools – Zakat Calculator, Qibla Finder, Tasbih & More"
+  description="Free Islamic tools: zakat calculator, Qibla direction finder, tasbih counter, Hijri date converter, plan a khatam in any number of days, find which surah to read and when, browse all 114 surahs and keep your bookmarks."
+  path="/tools"
+  crumbs={[{ name: 'Tools', url: '/tools' }]}
+>
+  <div class="wrap">
+    <h1 class="pt-5 text-xl font-bold tracking-tight sm:text-2xl">Islamic tools</h1>
+    <p class="mt-3 leading-relaxed text-muted">Free tools for reading the Quran regularly. They work on your phone, and anything you save stays on your device.</p>
+    <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+      {tools.map((t) => <li><a href={t.href} class="card block h-full p-4 hover:border-accent"><span class="block font-bold">{t.name}</span><span class="mt-1 block text-sm text-muted">{t.text}</span></a></li>)}
+    </ul>
+  </div>
+</Base>
